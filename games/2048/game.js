@@ -42,7 +42,35 @@
   // ---------- DOM Refs ----------
   var elBoardInner = document.getElementById('n2048-board-inner');
   var elBoardShell = document.getElementById('n2048-board-shell');
+  var el3dWrap = document.getElementById('n2048-3d-wrap');
   var elTileLayer = document.getElementById('n2048-tile-layer');
+  var view3dOn = true;
+
+  function sync3DTiles() {
+    if (view3dOn && window.Neon20483D && window.Neon20483D.isReady()) {
+      window.Neon20483D.syncTiles(state.tiles);
+    }
+  }
+
+  function tryMount20483D() {
+    if (!window.Neon20483D || !el3dWrap) return;
+    if (window.Neon20483D.isReady()) { sync3DTiles(); return; }
+    var ok = window.Neon20483D.mount(el3dWrap);
+    if (ok) {
+      elBoardShell.classList.add('is-3d-ready');
+      elBoardShell.classList.toggle('is-view-3d', view3dOn);
+      sync3DTiles();
+    } else {
+      elBoardShell.classList.remove('is-3d-ready', 'is-view-3d');
+      view3dOn = false;
+      var v3 = document.getElementById('n2048-view-3d');
+      var v2 = document.getElementById('n2048-view-2d');
+      var cb = document.getElementById('btn-cam-2048');
+      if (v3) { v3.classList.remove('is-active'); v3.setAttribute('aria-pressed', 'false'); }
+      if (v2) { v2.classList.add('is-active'); v2.setAttribute('aria-pressed', 'true'); }
+      if (cb) cb.hidden = true;
+    }
+  }
   var elScoreBox = document.getElementById('n2048-score-box');
   var elScore = document.getElementById('n2048-score');
   var elBest = document.getElementById('n2048-best');
@@ -484,6 +512,7 @@
       state.moving = false;
       saveRunState();
       updateHUD();
+      sync3DTiles();
       push2048Progress('playing');
 
       if (reached2048Now) {
@@ -491,6 +520,9 @@
           Storage.recordGameResult(GAME_ID, { won: true, score: state.score });
         }
         if (AudioFX) AudioFX.playWin();
+        if (view3dOn && window.Neon20483D && window.Neon20483D.isReady()) {
+          window.Neon20483D.triggerWinFireworks();
+        }
         push2048Progress('won');
         launchConfetti();
         showModal('win');
@@ -537,6 +569,7 @@
 
     if (AudioFX) AudioFX.playClick();
     renderFreshBoard();
+    sync3DTiles();
     saveRunState();
     updateHUD();
   }
@@ -580,6 +613,9 @@
       clearTimeout(state.moveTimeoutId);
       state.moveTimeoutId = null;
     }
+    if (window.Neon20483D && window.Neon20483D.isReady() && typeof window.Neon20483D.clearFireworks === 'function') {
+      window.Neon20483D.clearFireworks();
+    }
     stopConfetti();
     elOverlay.hidden = true;
 
@@ -595,6 +631,7 @@
 
     spawnRandomTile();
     spawnRandomTile();
+    sync3DTiles();
     saveRunState();
     updateHUD();
   }
@@ -705,6 +742,7 @@
   }
 
   function triggerMergeFX(mergedTiles, gained) {
+    if (view3dOn && window.Neon20483D && window.Neon20483D.isReady()) return; // 3D engine renders its own shockwaves & sparks!
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     if (gained >= 32) {
       elBoardShell.classList.remove('is-merge-shake');
@@ -736,18 +774,57 @@
     });
   }
 
+  function set2048View(use3d) {
+    view3dOn = Boolean(use3d);
+    var elView3dBtn = document.getElementById('n2048-view-3d');
+    var elView2dBtn = document.getElementById('n2048-view-2d');
+    var elBtnCam2048 = document.getElementById('btn-cam-2048');
+    if (elView3dBtn) {
+      elView3dBtn.classList.toggle('is-active', view3dOn);
+      elView3dBtn.setAttribute('aria-pressed', view3dOn ? 'true' : 'false');
+    }
+    if (elView2dBtn) {
+      elView2dBtn.classList.toggle('is-active', !view3dOn);
+      elView2dBtn.setAttribute('aria-pressed', !view3dOn ? 'true' : 'false');
+    }
+    if (elBtnCam2048) elBtnCam2048.hidden = !view3dOn;
+    elBoardShell.classList.toggle('is-view-3d', view3dOn);
+    if (view3dOn) {
+      tryMount20483D();
+      if (window.Neon20483D && window.Neon20483D.isReady()) window.Neon20483D.resize();
+    } else {
+      setTimeout(repositionAllTiles, 60);
+    }
+  }
+
   // ---------- Event Binding ----------
   function bindEvents() {
-    var elBtnToggle3d = document.getElementById('btn-toggle-3d');
-    if (elBtnToggle3d) {
-      elBtnToggle3d.addEventListener('click', function () {
+    var elView3dBtn = document.getElementById('n2048-view-3d');
+    var elView2dBtn = document.getElementById('n2048-view-2d');
+    var elBtnCam2048 = document.getElementById('btn-cam-2048');
+    var elCam2048Label = document.getElementById('cam-2048-label');
+    if (elView3dBtn) {
+      elView3dBtn.addEventListener('click', function () {
         if (AudioFX) AudioFX.playClick();
-        var on = elBoardShell.classList.toggle('is-3d-slab');
-        elBtnToggle3d.setAttribute('aria-pressed', on ? 'true' : 'false');
-        elBtnToggle3d.textContent = on ? '✦ 3D' : '2D';
-        setTimeout(repositionAllTiles, 60);
+        set2048View(true);
       });
     }
+    if (elView2dBtn) {
+      elView2dBtn.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        set2048View(false);
+      });
+    }
+    if (elBtnCam2048) {
+      elBtnCam2048.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        if (window.Neon20483D && window.Neon20483D.isReady()) {
+          var res = window.Neon20483D.cycleCamera();
+          if (elCam2048Label && res && res.label) elCam2048Label.textContent = res.label;
+        }
+      });
+    }
+    window.addEventListener('neon20483d:ready', tryMount20483D);
     if (elModeSolo) {
       elModeSolo.addEventListener('click', function () {
         if (!state.isOnline) return;
@@ -900,6 +977,7 @@
     } else {
       startNewGame(false);
     }
+    tryMount20483D();
 
     if (Online) {
       var urlRoom = Online.getRoomFromUrl();

@@ -108,6 +108,52 @@
   var elCopyInvite = document.getElementById('sdk-copy-invite');
   var elLeaveRoom = document.getElementById('sdk-leave-room');
   var elRoomPlayers = document.getElementById('sdk-room-players');
+  var elBoardShell = document.getElementById('sdk-board-shell');
+  var el3dWrap = document.getElementById('sdk-3d-wrap');
+  var elView3dBtn = document.getElementById('sdk-view-3d');
+  var elView2dBtn = document.getElementById('sdk-view-2d');
+  var elCamBtn = document.getElementById('sdk-cam-preset');
+  var elCamLabel = document.getElementById('sdk-cam-label');
+  var view3dOn = true;
+
+  function sync3DBoard() {
+    if (window.Sudoku3D && window.Sudoku3D.isReady()) {
+      window.Sudoku3D.syncBoard(state);
+    }
+  }
+
+  function setSudokuView(use3d) {
+    view3dOn = Boolean(use3d);
+    if (elView3dBtn) {
+      elView3dBtn.classList.toggle('is-active', view3dOn);
+      elView3dBtn.setAttribute('aria-pressed', view3dOn ? 'true' : 'false');
+    }
+    if (elView2dBtn) {
+      elView2dBtn.classList.toggle('is-active', !view3dOn);
+      elView2dBtn.setAttribute('aria-pressed', !view3dOn ? 'true' : 'false');
+    }
+    if (elCamBtn) elCamBtn.hidden = !view3dOn;
+    if (elBoardShell) elBoardShell.classList.toggle('is-view-3d', view3dOn);
+    if (view3dOn && window.Sudoku3D && window.Sudoku3D.isReady()) {
+      window.Sudoku3D.resize();
+      sync3DBoard();
+    }
+  }
+
+  function tryMountSudoku3D() {
+    if (!window.Sudoku3D || !el3dWrap) return;
+    if (window.Sudoku3D.isReady()) { sync3DBoard(); return; }
+    var ok = window.Sudoku3D.mount(el3dWrap, {
+      onCellSelect: function (r, c) { selectCell(r, c); }
+    });
+    if (ok && elBoardShell) {
+      elBoardShell.classList.add('is-3d-ready');
+      setSudokuView(view3dOn);
+    } else if (elBoardShell) {
+      elBoardShell.classList.remove('is-3d-ready', 'is-view-3d');
+      setSudokuView(false);
+    }
+  }
 
   var cellButtons = [];
   var numButtons = {};
@@ -279,6 +325,7 @@
     elPauseOverlay.hidden = !state.paused;
     elPauseBtnLabel.textContent = state.paused ? 'Tiếp tục' : 'Tạm dừng';
     elPauseBtn.setAttribute('aria-pressed', state.paused ? 'true' : 'false');
+    sync3DBoard();
     updateControlsUI();
   }
 
@@ -389,6 +436,7 @@
         renderCellContent(r, c, matchDigit);
       }
     }
+    sync3DBoard();
   }
 
   function updateNumpadRemaining() {
@@ -462,11 +510,15 @@
   }
 
   function pulseCells(cells, className, duration) {
+    var kind3d = className === 'just-error' ? 'error' : (className === 'just-placed' ? 'placed' : (className === 'just-group-done' ? 'group' : ''));
     cells.forEach(function (pos) {
       var el = cellButtons[pos.r][pos.c];
       el.classList.remove(className);
       void el.offsetWidth;
       el.classList.add(className);
+      if (kind3d && window.Sudoku3D && window.Sudoku3D.isReady()) {
+        window.Sudoku3D.pulseCell(pos.r, pos.c, kind3d);
+      }
       setTimeout(function () {
         el.classList.remove(className);
       }, duration || 650);
@@ -834,6 +886,9 @@
         }
       }
       if (AudioFX) AudioFX.playWin();
+      if (window.Sudoku3D && window.Sudoku3D.isReady()) {
+        window.Sudoku3D.triggerWinFireworks();
+      }
       pushSudokuProgress('finished');
       launchConfetti();
     } else {
@@ -887,6 +942,9 @@
 
     stopTimer();
     stopConfetti();
+    if (window.Sudoku3D && window.Sudoku3D.isReady() && typeof window.Sudoku3D.clearFireworks === 'function') {
+      window.Sudoku3D.clearFireworks();
+    }
     if (state.modalTimerId !== null) {
       clearTimeout(state.modalTimerId);
       state.modalTimerId = null;
@@ -1063,6 +1121,30 @@
 
   // ---------- Event Binding ----------
   function bindEvents() {
+    if (elView3dBtn) {
+      elView3dBtn.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        if (!window.Sudoku3D || !window.Sudoku3D.isReady()) tryMountSudoku3D();
+        setSudokuView(true);
+      });
+    }
+    if (elView2dBtn) {
+      elView2dBtn.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        setSudokuView(false);
+      });
+    }
+    if (elCamBtn) {
+      elCamBtn.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        if (window.Sudoku3D && window.Sudoku3D.isReady()) {
+          var res = window.Sudoku3D.cycleCamera();
+          if (elCamLabel && res && res.label) elCamLabel.textContent = res.label;
+        }
+      });
+    }
+    window.addEventListener('sudoku3d:ready', tryMountSudoku3D);
+
     elGrid.addEventListener('click', function (event) {
       var cell = event.target.closest('.sdk-cell');
       if (!cell) return;
@@ -1211,6 +1293,7 @@
     buildNumpadDOM();
     bindEvents();
     startNewGame('medium', false);
+    tryMountSudoku3D();
     if (Online) {
       var urlRoom = Online.getRoomFromUrl();
       if (urlRoom) {

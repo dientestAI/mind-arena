@@ -18,6 +18,14 @@
   <link rel="stylesheet" href="../../shared/theme.css" />
   <link rel="stylesheet" href="../../shared/online-ui.css" />
   <link rel="stylesheet" href="sudoku.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body class="text-slate-100 antialiased selection:bg-amber-500/30 selection:text-white">
   <!-- Ambient Blue-Purple Backdrop -->
@@ -89,7 +97,19 @@
         </button>
       </div>
 
-      <div class="sdk-board-shell">
+      <!-- 3D / 2D View Switcher -->
+      <div class="sdk-view-bar" aria-label="Chế độ hiển thị Sudoku">
+        <div class="sdk-view-group">
+          <button id="sdk-view-3d" type="button" class="sdk-view-btn is-active" aria-pressed="true">✦ 3D WebGL</button>
+          <button id="sdk-view-2d" type="button" class="sdk-view-btn" aria-pressed="false">2D Phẳng</button>
+        </div>
+        <button id="sdk-cam-preset" type="button" class="sdk-view-btn" title="Đổi góc camera 3D">
+          🎥 <span id="sdk-cam-label">3D Nghiêng</span>
+        </button>
+      </div>
+
+      <div id="sdk-board-shell" class="sdk-board-shell is-view-3d">
+        <div id="sdk-3d-wrap" class="sdk-3d-wrap" aria-label="Bảng Sudoku 3D tương tác (kéo xoay, click chọn ô)"></div>
         <div id="sdk-board-inner" class="sdk-board-inner">
           <div
             id="sdk-grid"
@@ -246,5 +266,6 @@
   <script src="../../shared/fx.js"></script>
   <script src="generator.js"></script>
   <script src="game.js"></script>
+  <script type="module" src="board3d.js"></script>
 </body>
 </html>

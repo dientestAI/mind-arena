@@ -18,6 +18,14 @@
   <link rel="stylesheet" href="../../shared/theme.css" />
   <link rel="stylesheet" href="../../shared/online-ui.css" />
   <link rel="stylesheet" href="neon2048.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body class="text-slate-100 antialiased selection:bg-purple-500/30 selection:text-white">
   <div class="ambient-backdrop" aria-hidden="true">
@@ -83,7 +91,6 @@
         </span>
 
         <div class="n2048-btn-group">
-          <button id="btn-toggle-3d" type="button" class="n2048-btn" aria-pressed="true" title="Bật/tắt góc nhìn 3D nghiêng" style="border-color:rgba(192,132,252,0.55);color:#f3e8ff;">✦ 3D</button>
           <button id="btn-undo" type="button" class="n2048-btn" disabled title="Hoàn tác (Ctrl+Z)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 14L4 9l5-5"></path>
@@ -102,9 +109,21 @@
       </div>
     </section>
 
-    <!-- 4x4 Glassmorphism Board (3D Extruded Slab) -->
+    <!-- 3D / 2D View Switcher -->
+    <div class="n2048-view-bar" aria-label="Chế độ hiển thị 2048">
+      <div class="n2048-view-group">
+        <button id="n2048-view-3d" type="button" class="n2048-view-btn is-active" aria-pressed="true">✦ 3D WebGL</button>
+        <button id="n2048-view-2d" type="button" class="n2048-view-btn" aria-pressed="false">2D Phẳng</button>
+      </div>
+      <button id="btn-cam-2048" type="button" class="n2048-view-btn" title="Đổi góc camera 3D">
+        🎥 <span id="cam-2048-label">3D Nghiêng</span>
+      </button>
+    </div>
+
+    <!-- 4x4 Glassmorphism Board (Real-Time Three.js 3D + 2D Fallback) -->
     <div class="n2048-stage-3d">
-      <section id="n2048-board-shell" class="n2048-board-shell is-3d-slab" aria-label="Bàn cờ 2048 Neon 4x4">
+      <section id="n2048-board-shell" class="n2048-board-shell is-view-3d" aria-label="Bàn cờ 2048 Neon 4x4">
+        <div id="n2048-3d-wrap" class="n2048-3d-wrap"></div>
         <div id="n2048-board-inner" class="n2048-board-inner">
           <div class="n2048-bg-grid" aria-hidden="true">
             <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
@@ -180,5 +199,6 @@
   <script src="../../shared/header.js"></script>
   <script src="../../shared/fx.js"></script>
   <script src="game.js"></script>
+  <script type="module" src="board3d.js"></script>
 </body>
 </html>
