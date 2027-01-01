@@ -1,0 +1,18 @@
+{
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "auth": {
+    "providers": {
+      "anonymous": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "MIND ARENA",
+        "supportEmail": "thanhdienpys003@gmail.com",
+        "authorizedRedirectUris": [
+          "https://mind-arena-dientest.firebaseapp.com/__/auth/handler",
+          "https://dientestai.github.io"
+        ]
+      }
+    }
+  }
+}

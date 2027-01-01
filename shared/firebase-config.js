@@ -1,24 +1,21 @@
 /**
  * MIND ARENA — Cấu hình Firebase Realtime Database
- * =========================================================================
- * Dán thông số firebaseConfig từ Firebase Console của bạn vào bên dưới.
- * Xem hướng dẫn chi tiết từng bước tại file FIREBASE_SETUP.md.
+ * Project ID: mind-arena-dientest (vùng Singapore asia-southeast1)
  *
  * Lưu ý bảo mật: apiKey/databaseURL của Firebase Web App là thông số public
  * phía client — quyền truy cập được bảo vệ bởi file database.rules.json.
- * Khi chưa điền thông số, toàn bộ 5 game vẫn chạy chế độ Chơi đơn / AI bình thường.
  */
 (function (global) {
   'use strict';
 
   var config = {
-    apiKey: '',
-    authDomain: '',
-    databaseURL: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: ''
+    apiKey: 'AIzaSyBAlg3FjvQNslhwQ308iU_q1q-ILAQDlSg',
+    authDomain: 'mind-arena-dientest.firebaseapp.com',
+    databaseURL: 'https://mind-arena-dientest-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'mind-arena-dientest',
+    storageBucket: 'mind-arena-dientest.firebasestorage.app',
+    messagingSenderId: '268964100588',
+    appId: '1:268964100588:web:525a5a3dd623ed0d3f28c9'
   };
 
   function isConfigured(cfg) {
