@@ -18,6 +18,14 @@
   <link rel="stylesheet" href="../../shared/theme.css" />
   <link rel="stylesheet" href="../../shared/online-ui.css" />
   <link rel="stylesheet" href="caro.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body class="text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-white">
   <!-- Ambient Blue-Purple Backdrop -->
@@ -93,9 +101,21 @@
         </div>
       </div>
 
-      <!-- Glassmorphism 15x15 Board -->
-      <div class="caro-board-shell">
-        <div class="caro-board-inner">
+      <!-- 3D / 2D View Switcher -->
+      <div class="caro-view-bar" aria-label="Chế độ hiển thị bàn cờ">
+        <div class="caro-view-group">
+          <button id="btn-view-3d" type="button" class="caro-view-btn is-active" aria-pressed="true">✦ 3D WebGL</button>
+          <button id="btn-view-2d" type="button" class="caro-view-btn" aria-pressed="false">2D Phẳng</button>
+        </div>
+        <button id="btn-cam-preset" type="button" class="caro-view-btn" title="Đổi góc camera 3D">
+          🎥 <span id="cam-preset-label">3D Nghiêng</span>
+        </button>
+      </div>
+
+      <!-- Glassmorphism 15x15 Board (3D WebGL + 2D Fallback) -->
+      <div id="caro-board-shell" class="caro-board-shell is-view-3d">
+        <div id="caro-3d-wrap" class="caro-3d-wrap" aria-label="Bàn cờ Caro 3D tương tác (kéo để xoay, cuộn để zoom)"></div>
+        <div id="caro-board-inner" class="caro-board-inner">
           <div
             id="caro-grid"
             class="caro-grid turn-x"
@@ -110,6 +130,7 @@
             aria-hidden="true"
           ></svg>
         </div>
+        <span id="caro-3d-hint" class="caro-3d-hint">Kéo để xoay 3D · Cuộn để zoom · Click để đặt quân</span>
       </div>
 
       <!-- Compact Banner shown after dismissing result modal to inspect board -->
@@ -252,5 +273,6 @@
   <script src="../../shared/fx.js"></script>
   <script src="ai.js"></script>
   <script src="game.js"></script>
+  <script type="module" src="board3d.js"></script>
 </body>
 </html>

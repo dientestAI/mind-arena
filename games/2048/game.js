@@ -451,6 +451,7 @@
 
     if (mergeCount > 0) {
       showScorePopup(gainedScore);
+      triggerMergeFX(newTiles, gainedScore);
       if (AudioFX && typeof AudioFX.playMatch === 'function') {
         AudioFX.playMatch(Math.min(6, mergeCount - 1));
       }
@@ -703,8 +704,50 @@
     });
   }
 
+  function triggerMergeFX(mergedTiles, gained) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (gained >= 32) {
+      elBoardShell.classList.remove('is-merge-shake');
+      void elBoardShell.offsetWidth;
+      elBoardShell.classList.add('is-merge-shake');
+      setTimeout(function () { elBoardShell.classList.remove('is-merge-shake'); }, 240);
+    }
+    var rect = elBoardInner.getBoundingClientRect();
+    var m = getMetrics();
+    var sparkColors = ['#e879f9', '#22d3ee', '#fbbf24', '#f472b6', '#ffffff'];
+    mergedTiles.forEach(function (t) {
+      var cx = rect.left + t.c * (m.cell + m.gap) + m.cell / 2;
+      var cy = rect.top + t.r * (m.cell + m.gap) + m.cell / 2;
+      var count = t.value >= 128 ? 16 : 8;
+      for (var i = 0; i < count; i++) {
+        var sp = document.createElement('span');
+        sp.className = 'n2048-spark';
+        var ang = Math.random() * Math.PI * 2;
+        var dist = 36 + Math.random() * (t.value >= 128 ? 72 : 44);
+        sp.style.left = cx + 'px';
+        sp.style.top = cy + 'px';
+        sp.style.background = sparkColors[(Math.random() * sparkColors.length) | 0];
+        sp.style.boxShadow = '0 0 10px ' + sp.style.background;
+        sp.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+        sp.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+        document.body.appendChild(sp);
+        (function (el) { setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 580); })(sp);
+      }
+    });
+  }
+
   // ---------- Event Binding ----------
   function bindEvents() {
+    var elBtnToggle3d = document.getElementById('btn-toggle-3d');
+    if (elBtnToggle3d) {
+      elBtnToggle3d.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        var on = elBoardShell.classList.toggle('is-3d-slab');
+        elBtnToggle3d.setAttribute('aria-pressed', on ? 'true' : 'false');
+        elBtnToggle3d.textContent = on ? '✦ 3D' : '2D';
+        setTimeout(repositionAllTiles, 60);
+      });
+    }
     if (elModeSolo) {
       elModeSolo.addEventListener('click', function () {
         if (!state.isOnline) return;

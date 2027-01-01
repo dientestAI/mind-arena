@@ -459,6 +459,32 @@
     renderRecords();
   }
 
+  function spawnCardMatchSparks(cardEl, color) {
+    if (!cardEl || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var rect = cardEl.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    for (var i = 0; i < 14; i++) {
+      var dot = document.createElement('span');
+      var ang = Math.random() * Math.PI * 2;
+      var dist = 34 + Math.random() * 58;
+      var sz = 5 + Math.random() * 4;
+      dot.style.cssText =
+        'position:fixed;left:' + cx + 'px;top:' + cy + 'px;width:' + sz + 'px;height:' + sz + 'px;' +
+        'border-radius:50%;background:' + (i % 3 === 0 ? '#ffffff' : color) + ';' +
+        'box-shadow:0 0 12px ' + color + ';pointer-events:none;z-index:65;' +
+        'transition:transform 0.56s cubic-bezier(0.16,1,0.3,1),opacity 0.56s ease;';
+      document.body.appendChild(dot);
+      (function (el, dx, dy) {
+        requestAnimationFrame(function () {
+          el.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(0.1)';
+          el.style.opacity = '0';
+        });
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 600);
+      })(dot, Math.cos(ang) * dist, Math.sin(ang) * dist);
+    }
+  }
+
   function showComboToast(combo) {
     if (combo < 2) return;
     elCombo.textContent = 'Combo ×' + combo + '!';
@@ -584,6 +610,8 @@
         if (AudioFX && typeof AudioFX.playMatch === 'function') {
           AudioFX.playMatch(state.combo - 1);
         }
+        spawnCardMatchSparks(first.el, first.icon.color);
+        spawnCardMatchSparks(second.el, second.icon.color);
         showComboToast(state.combo);
         updateHUD();
         if (state.isOnline && Online && state.roomCode) {

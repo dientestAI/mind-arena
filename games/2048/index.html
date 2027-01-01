@@ -83,6 +83,7 @@
         </span>
 
         <div class="n2048-btn-group">
+          <button id="btn-toggle-3d" type="button" class="n2048-btn" aria-pressed="true" title="Bật/tắt góc nhìn 3D nghiêng" style="border-color:rgba(192,132,252,0.55);color:#f3e8ff;">✦ 3D</button>
           <button id="btn-undo" type="button" class="n2048-btn" disabled title="Hoàn tác (Ctrl+Z)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 14L4 9l5-5"></path>
@@ -101,18 +102,20 @@
       </div>
     </section>
 
-    <!-- 4x4 Glassmorphism Board -->
-    <section id="n2048-board-shell" class="n2048-board-shell" aria-label="Bàn cờ 2048 Neon 4x4">
-      <div id="n2048-board-inner" class="n2048-board-inner">
-        <div class="n2048-bg-grid" aria-hidden="true">
-          <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
-          <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
-          <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
-          <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
+    <!-- 4x4 Glassmorphism Board (3D Extruded Slab) -->
+    <div class="n2048-stage-3d">
+      <section id="n2048-board-shell" class="n2048-board-shell is-3d-slab" aria-label="Bàn cờ 2048 Neon 4x4">
+        <div id="n2048-board-inner" class="n2048-board-inner">
+          <div class="n2048-bg-grid" aria-hidden="true">
+            <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
+            <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
+            <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
+            <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
+          </div>
+          <div id="n2048-tile-layer" class="n2048-tile-layer" aria-live="polite"></div>
         </div>
-        <div id="n2048-tile-layer" class="n2048-tile-layer" aria-live="polite"></div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- Hint & Subtle On-Screen Directional Controls -->
     <p class="n2048-hint">

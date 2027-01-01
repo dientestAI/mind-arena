@@ -131,7 +131,87 @@
   var elRoomPlayers = document.getElementById('caro-room-players');
   var elCopyInvite = document.getElementById('caro-copy-invite');
   var elLeaveRoom = document.getElementById('caro-leave-room');
+  var elBoardShell = document.getElementById('caro-board-shell');
+  var el3dWrap = document.getElementById('caro-3d-wrap');
+  var elBtnView3d = document.getElementById('btn-view-3d');
+  var elBtnView2d = document.getElementById('btn-view-2d');
+  var elBtnCamPreset = document.getElementById('btn-cam-preset');
+  var elCamPresetLabel = document.getElementById('cam-preset-label');
   var cellButtons = [];
+  var view3dEnabled = true;
+
+  function is3dActive() {
+    return view3dEnabled && Boolean(window.Caro3D && window.Caro3D.isReady());
+  }
+
+  function syncBoard3DState() {
+    if (!window.Caro3D || !window.Caro3D.isReady()) return;
+    window.Caro3D.clearBoard();
+    for (var i = 0; i < state.history.length; i++) {
+      var mv = state.history[i];
+      window.Caro3D.placePiece(mv.r, mv.c, mv.player, false);
+    }
+    if (state.history.length > 0) {
+      var last = state.history[state.history.length - 1];
+      window.Caro3D.setLastMove(last.r, last.c, last.player);
+    }
+    window.Caro3D.setTurn(state.turn);
+    if (state.gameOver && (state.winner === 'X' || state.winner === 'O') && state.history.length > 0) {
+      var lastM = state.history[state.history.length - 1];
+      var wl = findWinningLine(state.board, lastM.r, lastM.c, state.winner);
+      if (wl) window.Caro3D.showWin(wl, state.winner);
+    }
+  }
+
+  function setViewMode(use3d) {
+    view3dEnabled = Boolean(use3d);
+    if (elBtnView3d) {
+      elBtnView3d.classList.toggle('is-active', view3dEnabled);
+      elBtnView3d.setAttribute('aria-pressed', view3dEnabled ? 'true' : 'false');
+    }
+    if (elBtnView2d) {
+      elBtnView2d.classList.toggle('is-active', !view3dEnabled);
+      elBtnView2d.setAttribute('aria-pressed', !view3dEnabled ? 'true' : 'false');
+    }
+    if (elBtnCamPreset) elBtnCamPreset.hidden = !view3dEnabled;
+    if (elBoardShell) {
+      elBoardShell.classList.toggle('is-view-3d', view3dEnabled);
+    }
+    if (view3dEnabled && window.Caro3D && window.Caro3D.isReady()) {
+      window.Caro3D.resize();
+    }
+  }
+
+  function tryMountCaro3D() {
+    if (!window.Caro3D || !el3dWrap) return;
+    if (window.Caro3D.isReady()) return;
+    var ok = window.Caro3D.mount(el3dWrap, {
+      onCellClick: function (r, c) {
+        if (state.gameOver || state.aiThinking) return;
+        if (state.mode === 'ai' && state.turn === getAiSide()) return;
+        if (!inBounds(r, c) || state.board[r][c]) return;
+        if (state.mode === 'online') submitOnlineMove(r, c);
+        else placeStone(r, c, state.turn);
+      },
+      getCellValue: function (r, c) {
+        return inBounds(r, c) ? state.board[r][c] : null;
+      },
+      isLocked: function () {
+        if (state.gameOver || state.aiThinking) return true;
+        if (state.mode === 'online' && (!state.onlineReady || state.turn !== state.myOnlineSide)) return true;
+        return false;
+      },
+      getTurn: function () { return state.turn; }
+    });
+    if (ok && elBoardShell) {
+      elBoardShell.classList.add('is-3d-ready');
+      syncBoard3DState();
+      setViewMode(view3dEnabled);
+    } else if (elBoardShell) {
+      elBoardShell.classList.remove('is-3d-ready', 'is-view-3d');
+      setViewMode(false);
+    }
+  }
 
   // ---------- Confetti Engine ----------
   var confettiParticles = [];
@@ -415,6 +495,9 @@
     if (state.history.length > 0) {
       var last = state.history[state.history.length - 1];
       cellButtons[last.r][last.c].classList.add('is-last-move');
+      if (is3dActive()) window.Caro3D.setLastMove(last.r, last.c, last.player);
+    } else if (is3dActive()) {
+      window.Caro3D.setLastMove(-1, -1, 'X');
     }
   }
 
@@ -426,11 +509,17 @@
     for (var i = 0; i < winCells.length; i++) {
       winCells[i].classList.remove('is-win-cell');
     }
+    if (window.Caro3D && window.Caro3D.isReady()) {
+      window.Caro3D.clearWin();
+    }
   }
 
   function drawWinBeam(winCells, winner) {
     if (!winCells || winCells.length < 2) return;
     elGrid.classList.add('has-winner');
+    if (window.Caro3D && window.Caro3D.isReady()) {
+      window.Caro3D.showWin(winCells, winner);
+    }
 
     for (var i = 0; i < winCells.length; i++) {
       cellButtons[winCells[i].r][winCells[i].c].classList.add('is-win-cell');
@@ -569,6 +658,9 @@
     elGrid.classList.toggle('turn-x', state.turn === 'X');
     elGrid.classList.toggle('turn-o', state.turn === 'O');
     elGrid.classList.toggle('is-locked', state.gameOver || state.aiThinking || onlineLocked);
+    if (window.Caro3D && window.Caro3D.isReady()) {
+      window.Caro3D.setTurn(state.turn);
+    }
 
     // Active turn indicator
     elTurnIcon.innerHTML = state.turn === 'X' ? SVG_MINI_X : SVG_MINI_O;
@@ -650,6 +742,9 @@
     state.board[r][c] = player;
     state.history.push({ r: r, c: c, player: player });
     renderCell(r, c, player, true);
+    if (window.Caro3D && window.Caro3D.isReady()) {
+      window.Caro3D.placePiece(r, c, player, true);
+    }
     updateLastMoveMarker();
 
     if (AudioFX && typeof AudioFX.playMove === 'function') {
@@ -865,6 +960,9 @@
       var popped = state.history.pop();
       state.board[popped.r][popped.c] = null;
       renderCell(popped.r, popped.c, null, false);
+      if (window.Caro3D && window.Caro3D.isReady()) {
+        window.Caro3D.removePiece(popped.r, popped.c);
+      }
       state.turn = popped.player;
     }
 
@@ -899,6 +997,9 @@
       for (var c = 0; c < SIZE; c++) {
         renderCell(r, c, null, false);
       }
+    }
+    if (window.Caro3D && window.Caro3D.isReady()) {
+      window.Caro3D.clearBoard();
     }
 
     updateHUD();
@@ -993,6 +1094,7 @@
     for (var r = 0; r < SIZE; r++) {
       for (var c = 0; c < SIZE; c++) renderCell(r, c, null, false);
     }
+    if (window.Caro3D && window.Caro3D.isReady()) window.Caro3D.clearBoard();
 
     if (Online && Online.getUid()) {
       Online.updatePlayer(code, { side: isHost ? 'X' : 'O' }).catch(function () {});
@@ -1056,6 +1158,7 @@
           for (var rr = 0; rr < SIZE; rr++) {
             for (var cc = 0; cc < SIZE; cc++) renderCell(rr, cc, null, false);
           }
+          if (window.Caro3D && window.Caro3D.isReady()) window.Caro3D.clearBoard();
         }
 
         // Áp dụng các nước đi mới
@@ -1065,6 +1168,9 @@
           state.board[mv.r][mv.c] = mv.player;
           state.history.push({ r: mv.r, c: mv.c, player: mv.player });
           renderCell(mv.r, mv.c, mv.player, i === moves.length - 1);
+          if (window.Caro3D && window.Caro3D.isReady()) {
+            window.Caro3D.placePiece(mv.r, mv.c, mv.player, i === moves.length - 1);
+          }
           if (i === moves.length - 1 && AudioFX) AudioFX.playMove();
         }
         updateLastMoveMarker();
@@ -1156,6 +1262,30 @@
 
       placeStone(r, c, state.turn);
     });
+
+    if (elBtnView3d) {
+      elBtnView3d.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        if (!window.Caro3D || !window.Caro3D.isReady()) tryMountCaro3D();
+        setViewMode(true);
+      });
+    }
+    if (elBtnView2d) {
+      elBtnView2d.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        setViewMode(false);
+      });
+    }
+    if (elBtnCamPreset) {
+      elBtnCamPreset.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        if (window.Caro3D && window.Caro3D.isReady()) {
+          var res = window.Caro3D.cycleCamera();
+          if (elCamPresetLabel && res && res.label) elCamPresetLabel.textContent = res.label;
+        }
+      });
+    }
+    window.addEventListener('caro3d:ready', tryMountCaro3D);
 
     // Chế độ chơi
     document.querySelectorAll('[data-mode]').forEach(function (btn) {
@@ -1268,6 +1398,7 @@
     buildGridDOM();
     bindEvents();
     resetGame(false);
+    tryMountCaro3D();
 
     if (Online) {
       var urlRoom = Online.getRoomFromUrl();

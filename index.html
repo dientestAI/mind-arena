@@ -17,6 +17,13 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="shared/theme.css" />
   <link rel="stylesheet" href="shared/online-ui.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body class="text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-white">
   <!-- Cosmic Aurora Backdrop + Grain + Grid -->
@@ -98,8 +105,9 @@
   </header>
 
   <main class="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:px-8">
-    <!-- Hero Stage -->
+    <!-- Hero Stage with Live Three.js 3D Crystal Core -->
     <section class="relative mx-auto max-w-4xl text-center">
+      <div id="hero-3d-canvas-wrap" aria-hidden="true" style="position:fixed;top:0;left:0;width:100vw;height:min(78vh,680px);pointer-events:none;z-index:1;opacity:0.68;mask-image:radial-gradient(ellipse 68% 68% at 50% 44%,#000 18%,transparent 82%);-webkit-mask-image:radial-gradient(ellipse 68% 68% at 50% 44%,#000 18%,transparent 82%);"></div>
       <div class="hero-halo" aria-hidden="true"></div>
 
       <div class="reveal-up inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-cyan-200 backdrop-blur-md">
@@ -577,6 +585,7 @@
   <script src="shared/firebase-config.js"></script>
   <script src="shared/online.js"></script>
   <script src="shared/fx.js"></script>
+  <script type="module" src="shared/hero3d.js"></script>
 
   <script>
     (function () {
