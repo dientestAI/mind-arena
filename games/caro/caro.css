@@ -233,17 +233,21 @@
   position: relative;
   width: var(--caro-board-size);
   height: var(--caro-board-size);
-  padding: clamp(6px, 1.3vw, 12px);
-  border-radius: clamp(16px, 2.5vw, 24px);
-  background: linear-gradient(155deg, rgba(22, 34, 60, 0.72) 0%, rgba(10, 16, 30, 0.84) 100%);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  padding: clamp(7px, 1.4vw, 13px);
+  border-radius: clamp(18px, 2.6vw, 26px);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(34, 211, 238, 0.2), transparent 42%),
+    radial-gradient(circle at 100% 100%, rgba(255, 77, 148, 0.2), transparent 42%),
+    linear-gradient(155deg, rgba(20, 32, 58, 0.84) 0%, rgba(7, 11, 22, 0.94) 100%);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid rgba(148, 163, 255, 0.3);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    inset 0 0 36px rgba(56, 189, 248, 0.06),
-    0 26px 60px -24px rgba(2, 6, 23, 0.96),
-    0 0 55px -26px rgba(99, 102, 241, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 77, 148, 0.22),
+    0 32px 72px -24px rgba(0, 0, 0, 0.98),
+    -14px -10px 44px -26px rgba(34, 211, 238, 0.6),
+    14px 10px 44px -26px rgba(255, 77, 148, 0.55);
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;

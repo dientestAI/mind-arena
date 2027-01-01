@@ -3,47 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0f19" />
-  <meta name="description" content="MIND ARENA — Cổng game đấu trí hiện đại: Cờ Caro AI, 2048 Neon, Lật Thẻ 3D và Sudoku Zen." />
+  <meta name="theme-color" content="#070a14" />
+  <meta name="description" content="MIND ARENA — Đấu trường trí tuệ thế hệ mới: Cờ Caro AI, 2048 Neon, Lật Thẻ 3D, Sudoku Zen & Nối Từ Tiếng Việt." />
   <title>MIND ARENA — Cổng Game Đấu Trí</title>
 
-  <!-- Google Fonts: Be Vietnam Pro (Vietnamese-optimized), Space Grotesk & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
     rel="stylesheet"
   />
 
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            arena: {
-              bg: '#0b0f19',
-              deep: '#070a12'
-            }
-          },
-          fontFamily: {
-            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
-            display: ['"Space Grotesk"', '"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Shared Design System -->
   <link rel="stylesheet" href="shared/theme.css" />
   <link rel="stylesheet" href="shared/online-ui.css" />
 </head>
-<body class="text-slate-100 antialiased selection:bg-indigo-500/30 selection:text-white">
-  <!-- Ambient Blue-Purple Gradient Backdrop -->
+<body class="text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-white">
+  <!-- Cosmic Aurora Backdrop + Grain + Grid -->
   <div class="ambient-backdrop" aria-hidden="true">
     <div class="ambient-orb ambient-orb--blue"></div>
     <div class="ambient-orb ambient-orb--purple"></div>
@@ -54,61 +30,42 @@
   <!-- Top Navigation Header -->
   <header class="glass-bar sticky top-0 z-40" style="padding-top: env(safe-area-inset-top);">
     <div class="mx-auto flex h-[70px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-      <!-- Brand Logo -->
       <a href="index.html" class="group flex items-center gap-3 focus:outline-none" aria-label="MIND ARENA — Trang chủ">
-        <span class="brand-mark h-10 w-10 sm:h-11 sm:w-11 shrink-0 transition-transform duration-300 group-hover:scale-105">
-          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <span class="brand-mark h-10 w-10 sm:h-11 sm:w-11 shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="maLogoGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="0%" stop-color="#67e8f9" />
                 <stop offset="52%" stop-color="#818cf8" />
-                <stop offset="100%" stop-color="#c084fc" />
+                <stop offset="100%" stop-color="#e879f9" />
               </linearGradient>
             </defs>
-            <path
-              d="M14 2.5L24.5 8.5V19.5L14 25.5L3.5 19.5V8.5L14 2.5Z"
-              stroke="url(#maLogoGrad)"
-              stroke-width="2"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M8.8 18.2V10.6L14 14.5L19.2 10.6V18.2"
-              stroke="#f8fafc"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <circle cx="14" cy="7.6" r="1.7" fill="#38bdf8" />
+            <path d="M14 2.5L24.5 8.5V19.5L14 25.5L3.5 19.5V8.5L14 2.5Z" stroke="url(#maLogoGrad)" stroke-width="2" stroke-linejoin="round" />
+            <path d="M8.8 18.2V10.6L14 14.5L19.2 10.6V18.2" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="14" cy="7.4" r="1.8" fill="#67e8f9" />
           </svg>
         </span>
         <span class="flex flex-col leading-none">
-          <span class="font-display brand-gradient-text text-lg font-bold tracking-[0.06em] sm:text-xl">
-            MIND ARENA
-          </span>
-          <span class="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-400 sm:block">
-            Cổng Game Đấu Trí
-          </span>
+          <span class="font-display brand-gradient-text text-lg font-bold tracking-[0.07em] sm:text-xl">MIND ARENA</span>
+          <span class="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-400 sm:block">Cổng Game Đấu Trí</span>
         </span>
       </a>
 
-      <!-- Right Controls: Online Hub, Profile, Total Wins & Sound Toggle -->
       <div class="flex items-center gap-2 sm:gap-2.5">
         <a
           href="online.html"
-          class="hud-pill hud-pill--btn text-xs font-semibold text-cyan-200 no-underline"
-          style="border-color: rgba(34, 211, 238, 0.35); text-decoration: none;"
+          class="hud-pill hud-pill--btn text-xs font-bold text-cyan-200"
+          style="border-color: rgba(34, 211, 238, 0.42); text-decoration: none;"
           title="Phòng Online & Bảng Xếp Hạng toàn server"
         >
-          <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          <span class="relative flex h-2 w-2">
+            <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+          </span>
           <span>Online</span>
         </a>
 
-        <button
-          id="home-profile-btn"
-          type="button"
-          class="ma-profile-btn hidden sm:inline-flex"
-          title="Đổi biệt danh & tài khoản Online"
-        >
+        <button id="home-profile-btn" type="button" class="ma-profile-btn hidden sm:inline-flex" title="Đổi biệt danh & tài khoản Online">
           <span id="home-avatar" class="ma-avatar" style="background:#22d3ee;">
             <span id="home-initials">M</span>
             <span id="home-online-dot" class="ma-avatar__dot"></span>
@@ -116,39 +73,22 @@
           <span id="home-profile-name" class="ma-profile-name">Hồ sơ</span>
         </button>
 
-        <!-- Total Wins Pill -->
-        <div
-          class="hud-pill"
-          title="Tổng số ván đã thắng trên tất cả trò chơi"
-          aria-label="Tổng số ván đã thắng"
-        >
-          <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-400/15 text-amber-300">
+        <div class="hud-pill" title="Tổng số ván đã thắng" aria-label="Tổng số ván đã thắng">
+          <span class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-amber-400/20 text-amber-300">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
-              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
-              <path d="M4 22h16"></path>
-              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
-              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
-              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+              <path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
             </svg>
           </span>
-          <span class="hidden text-xs font-medium text-slate-400 sm:inline">Ván thắng</span>
+          <span class="hidden text-xs font-medium text-slate-400 sm:inline">Thắng</span>
           <strong id="total-wins-count" class="font-mono-num text-sm font-bold text-amber-200">0</strong>
         </div>
 
-        <!-- Sound Toggle Button -->
-        <button
-          id="sound-toggle-btn"
-          type="button"
-          class="hud-pill hud-pill--btn"
-          aria-label="Tắt âm thanh"
-          aria-pressed="false"
-        >
+        <button id="sound-toggle-btn" type="button" class="hud-pill hud-pill--btn" aria-label="Tắt âm thanh" aria-pressed="false">
           <span id="sound-toggle-icon" class="inline-flex text-sky-300" aria-hidden="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
-              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              <path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
             </svg>
           </span>
           <span id="sound-toggle-label" class="hidden text-xs font-medium text-slate-200 sm:inline">Âm thanh</span>
@@ -157,60 +97,56 @@
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
-    <!-- Hero Section -->
-    <section class="mx-auto max-w-3xl text-center">
-      <div class="reveal-up inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3.5 py-1.5 text-xs font-medium text-indigo-200 backdrop-blur-md">
+  <main class="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:px-8">
+    <!-- Hero Stage -->
+    <section class="relative mx-auto max-w-4xl text-center">
+      <div class="hero-halo" aria-hidden="true"></div>
+
+      <div class="reveal-up inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-500/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-cyan-200 backdrop-blur-md">
         <span class="relative flex h-2 w-2">
-          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75"></span>
-          <span class="relative inline-flex h-2 w-2 rounded-full bg-sky-400"></span>
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-cyan-400"></span>
         </span>
-        5 đấu trường tư duy · Chơi ngay trên trình duyệt
+        NEXT-GEN ARCADE · SOLO · AI · ONLINE MULTIPLAYER
       </div>
 
-      <h1 class="reveal-up delay-1 font-display mt-5 text-3xl font-bold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
-        Thử thách trí tuệ.
-        <span class="brand-gradient-text block sm:inline">Chinh phục mọi kỷ lục.</span>
+      <h1 class="reveal-up delay-1 font-display mt-5 text-4xl font-bold tracking-tight text-white sm:text-6xl sm:leading-[1.08]">
+        Đánh thức bản lĩnh.
+        <span class="brand-gradient-text mt-1 block">Thống lĩnh đấu trường.</span>
       </h1>
 
-      <p class="reveal-up delay-2 mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-400 sm:text-base">
-        Rèn luyện chiến thuật, logic và trí nhớ với hiệu ứng mượt mà, âm thanh sống động
-        và tự động lưu thành tích cá nhân ngay trên thiết bị của bạn.
+      <p class="reveal-up delay-2 mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-300/85 sm:text-base">
+        5 tựa game đấu trí kinh điển được tái thiết kế với ánh sáng neon thế hệ mới,
+        hiệu ứng vật lý mượt mà, âm thanh tổng hợp và sảnh đấu Online trực tuyến.
       </p>
-    </section>
 
-    <!-- Online Hub Quick Banner -->
-    <section class="reveal-up delay-3 mt-7">
-      <a
-        href="online.html"
-        class="glass-panel group flex flex-col items-start justify-between gap-3 rounded-2xl border border-cyan-400/25 px-5 py-4 transition hover:border-cyan-400/55 sm:flex-row sm:items-center"
-        style="text-decoration:none;"
-      >
-        <div class="flex items-center gap-3.5">
-          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/35">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M2 12h20"></path>
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-            </svg>
-          </span>
-          <div>
-            <strong class="block font-display text-sm font-bold text-white sm:text-base">Chơi Online cùng bạn bè &amp; Bảng Xếp Hạng toàn server</strong>
-            <span class="text-xs text-slate-400">Tạo mã phòng 6 ký tự, chia sẻ link mời, đua top 20 cả 5 trò chơi.</span>
-          </div>
+      <!-- Hero Actions + Live Stats Strip -->
+      <div class="reveal-up delay-3 mt-7 flex flex-wrap items-center justify-center gap-3">
+        <a href="#games-grid" class="ma-btn ma-btn--primary" style="height:46px;padding:0 1.45rem;border-radius:999px;font-size:0.92rem;">
+          Khám phá 5 trò chơi ↓
+        </a>
+        <a href="online.html" class="btn-secondary-glass" style="height:46px;padding:0 1.35rem;border-radius:999px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span>Sảnh Online &amp; BXH</span>
+        </a>
+      </div>
+
+      <div class="reveal-up delay-4 mt-7 flex justify-center">
+        <div class="hero-stats-strip">
+          <span class="hero-stat-item"><span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span> <strong>5</strong> trò chơi</span>
+          <span class="h-3.5 w-px bg-slate-700/80" aria-hidden="true"></span>
+          <span class="hero-stat-item"><span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span> <strong id="hero-wins-mirror">0</strong> ván thắng của bạn</span>
+          <span class="h-3.5 w-px bg-slate-700/80" aria-hidden="true"></span>
+          <span class="hero-stat-item"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> <strong>2–6</strong> người chơi Online</span>
         </div>
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-cyan-400/15 px-3.5 py-1.5 text-xs font-bold text-cyan-200 ring-1 ring-cyan-400/35 transition group-hover:bg-cyan-400 group-hover:text-slate-950">
-          Vào sảnh Online →
-        </span>
-      </a>
+      </div>
     </section>
 
     <!-- Category Filter Toolbar -->
-    <section
-      class="reveal-up delay-3 mt-9 flex flex-col items-center justify-between gap-3 sm:mt-11 md:flex-row"
-      aria-label="Bộ lọc thể loại trò chơi"
-    >
+    <section class="reveal-up delay-4 mt-11 flex flex-col items-center justify-between gap-3 md:flex-row" aria-label="Bộ lọc thể loại trò chơi">
       <div id="filter-dock" class="filter-dock" role="tablist" aria-label="Thể loại game">
         <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
           <span>Tất cả</span>
@@ -231,470 +167,389 @@
       </div>
 
       <p id="filter-summary" class="text-xs font-medium text-slate-400 sm:text-sm" aria-live="polite">
-        Đang hiển thị <span class="font-mono-num font-semibold text-slate-200">5</span> / 5 trò chơi
+        Đang hiển thị <span class="font-mono-num font-semibold text-slate-100">5</span> / 5 đấu trường
       </p>
     </section>
 
-    <!-- Game Cards Grid -->
-    <section
-      id="games-grid"
-      class="mt-6 grid grid-cols-1 gap-5 sm:mt-7 sm:gap-6 md:grid-cols-2"
-      aria-label="Danh sách trò chơi"
-    >
+    <!-- Game Showcase Cards Grid -->
+    <section id="games-grid" class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2" aria-label="Danh sách trò chơi">
       <!-- CARD 1: Cờ Caro AI -->
-      <article
-        class="game-card reveal-up delay-2"
-        data-game-id="caro"
-        data-category="strategy"
-        style="--card-accent: #38bdf8; --card-accent-rgb: 56, 189, 248;"
-      >
-        <div class="flex items-start justify-between gap-4">
-          <!-- Custom SVG Icon: Cờ Caro AI -->
-          <div class="game-icon-stage">
-            <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="caroXGrad" x1="12" y1="12" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#7dd3fc" />
-                  <stop offset="100%" stop-color="#0284c7" />
-                </linearGradient>
-                <linearGradient id="caroOGrad" x1="34" y1="34" x2="52" y2="52" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#e0e7ff" />
-                  <stop offset="100%" stop-color="#818cf8" />
-                </linearGradient>
-                <filter id="caroGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2.2" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-              <!-- Subtle 3x3 Board Grid -->
-              <rect x="6" y="6" width="52" height="52" rx="11" fill="rgba(15, 23, 42, 0.55)" stroke="rgba(56, 189, 248, 0.25)" stroke-width="1.5" />
-              <line x1="23.5" y1="10" x2="23.5" y2="54" stroke="rgba(148, 163, 184, 0.28)" stroke-width="1.4" stroke-linecap="round" />
-              <line x1="40.5" y1="10" x2="40.5" y2="54" stroke="rgba(148, 163, 184, 0.28)" stroke-width="1.4" stroke-linecap="round" />
-              <line x1="10" y1="23.5" x2="54" y2="23.5" stroke="rgba(148, 163, 184, 0.28)" stroke-width="1.4" stroke-linecap="round" />
-              <line x1="10" y1="40.5" x2="54" y2="40.5" stroke="rgba(148, 163, 184, 0.28)" stroke-width="1.4" stroke-linecap="round" />
-              <!-- Winning diagonal pulse line -->
-              <line x1="14" y1="14" x2="50" y2="50" stroke="rgba(56, 189, 248, 0.35)" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round" />
-              <!-- Glowing X (top-left) -->
-              <g filter="url(#caroGlow)" stroke="url(#caroXGrad)" stroke-width="3.6" stroke-linecap="round">
-                <line x1="12.5" y1="12.5" x2="19.5" y2="19.5" />
-                <line x1="19.5" y1="12.5" x2="12.5" y2="19.5" />
-              </g>
-              <!-- Glowing X (center) -->
-              <g filter="url(#caroGlow)" stroke="url(#caroXGrad)" stroke-width="3.6" stroke-linecap="round">
-                <line x1="28.2" y1="28.2" x2="35.8" y2="35.8" />
-                <line x1="35.8" y1="28.2" x2="28.2" y2="35.8" />
-              </g>
-              <!-- Glowing O (top-right) -->
-              <circle cx="48" cy="16" r="4.6" stroke="url(#caroOGrad)" stroke-width="3.1" />
-              <!-- Glowing O (bottom-left) -->
-              <circle cx="16" cy="48" r="4.6" stroke="url(#caroOGrad)" stroke-width="3.1" />
-              <!-- AI target node (bottom-right) -->
-              <circle cx="48" cy="48" r="3" fill="#38bdf8" filter="url(#caroGlow)" />
-              <circle cx="48" cy="48" r="6" stroke="rgba(56, 189, 248, 0.45)" stroke-width="1.2" />
-            </svg>
-          </div>
-
-          <!-- Category & Difficulty -->
-          <div class="flex flex-col items-end gap-2">
+      <article class="game-card reveal-up delay-2" data-game-id="caro" data-category="strategy" style="--card-accent: #22d3ee; --card-accent-rgb: 34, 211, 238;">
+        <div class="game-card__art">
+          <div class="game-card__badge-float">
             <span class="game-chip">Chiến thuật</span>
-            <div class="flex items-center gap-2 text-xs text-slate-400" title="Mức độ khó: Khó">
-              <span>Độ khó: <strong class="font-medium text-slate-200">Khó</strong></span>
+            <span class="difficulty-pill">
+              Khó
               <span class="difficulty-meter" aria-hidden="true">
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot is-filled"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
               </span>
+            </span>
+          </div>
+          <!-- Illustrated Scene: Isometric Glowing Caro Arena -->
+          <svg class="game-card__art-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="cBoard" x1="90" y1="20" x2="270" y2="145" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(34,211,238,0.22)" />
+                <stop offset="100%" stop-color="rgba(15,23,42,0.88)" />
+              </linearGradient>
+              <filter id="cGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.5" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <!-- Ambient side glow -->
+            <circle cx="115" cy="95" r="62" fill="rgba(34,211,238,0.18)" />
+            <circle cx="255" cy="75" r="56" fill="rgba(255,77,148,0.16)" />
+            <!-- Perspective Board -->
+            <g transform="translate(180 94) scale(1.05,0.68) rotate(-45)">
+              <rect x="-74" y="-74" width="148" height="148" rx="16" fill="url(#cBoard)" stroke="rgba(34,211,238,0.58)" stroke-width="2.2" />
+              <line x1="-25" y1="-70" x2="-25" y2="70" stroke="rgba(148,163,255,0.34)" stroke-width="1.6" />
+              <line x1="25" y1="-70" x2="25" y2="70" stroke="rgba(148,163,255,0.34)" stroke-width="1.6" />
+              <line x1="-70" y1="-25" x2="70" y2="-25" stroke="rgba(148,163,255,0.34)" stroke-width="1.6" />
+              <line x1="-70" y1="25" x2="70" y2="25" stroke="rgba(148,163,255,0.34)" stroke-width="1.6" />
+              <!-- Winning Cyan Laser Diagonal -->
+              <line x1="-55" y1="-55" x2="55" y2="55" stroke="#22d3ee" stroke-width="5" stroke-linecap="round" filter="url(#cGlow)" />
+              <line x1="-55" y1="-55" x2="55" y2="55" stroke="#ecfeff" stroke-width="1.6" stroke-linecap="round" />
+              <!-- Glowing X pieces -->
+              <g stroke="#22d3ee" stroke-width="6.5" stroke-linecap="round" filter="url(#cGlow)">
+                <path d="M-60 -60L-38 -38M-38 -60L-60 -38" />
+                <path d="M-11 -11L11 11M11 -11L-11 11" />
+                <path d="M38 38L60 60M60 38L38 60" />
+              </g>
+              <!-- Glowing Neon Pink O pieces -->
+              <circle cx="49" cy="-49" r="12.5" stroke="#ff4d94" stroke-width="5.5" filter="url(#cGlow)" />
+              <circle cx="-49" cy="49" r="12.5" stroke="#ff4d94" stroke-width="5.5" filter="url(#cGlow)" />
+            </g>
+            <!-- Floating spark orbs -->
+            <circle cx="72" cy="54" r="3" fill="#67e8f9" filter="url(#cGlow)" />
+            <circle cx="290" cy="48" r="2.6" fill="#ff4d94" filter="url(#cGlow)" />
+            <circle cx="282" cy="126" r="2" fill="#e0e7ff" />
+          </svg>
+        </div>
+
+        <div class="game-card__body">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.42rem]">Cờ Caro AI</h2>
+            <span class="rounded-full bg-cyan-500/12 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-300 ring-1 ring-cyan-400/30">1v1 Online</span>
+          </div>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+            Bàn cờ 15×15 kính mờ, tia laser nối 5 quân thắng, AI biết chặn nước 3–4 &amp; thế đôi cùng phòng đấu Online 1v1 trực tiếp.
+          </p>
+          <div class="game-stats-row mt-4">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Điểm cao nhất</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="caro">Chưa có</span>
+            </div>
+            <div class="border-l border-slate-700/60 pl-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Trận đã thắng</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-cyan-300" data-wins-for="caro">0</span>
             </div>
           </div>
+          <a href="games/caro/index.html" class="btn-play mt-4" data-play-link="caro">
+            <span>Chơi ngay</span>
+            <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </a>
         </div>
-
-        <div class="mt-5 flex-1">
-          <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.35rem]">
-            Cờ Caro AI
-          </h2>
-          <p class="mt-2 text-sm leading-relaxed text-slate-400">
-            Đấu trí 5 quân liên tiếp trên bàn cờ mở rộng cùng AI tính toán sâu, đọc trước thế cờ và phản đòn sắc bén.
-          </p>
-        </div>
-
-        <!-- Score & Wins -->
-        <div class="game-stats-row mt-5">
-          <div>
-            <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Điểm cao nhất</span>
-            <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="caro">
-              Chưa có
-            </span>
-          </div>
-          <div class="border-l border-slate-700/60 pl-3">
-            <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Trận đã thắng</span>
-            <span class="font-mono-num mt-0.5 block text-sm font-bold text-sky-300" data-wins-for="caro">
-              0
-            </span>
-          </div>
-        </div>
-
-        <a href="games/caro/index.html" class="btn-play mt-4" data-play-link="caro">
-          <span>Chơi ngay</span>
-          <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"></path>
-            <path d="M12 5l7 7-7 7"></path>
-          </svg>
-        </a>
       </article>
 
       <!-- CARD 2: 2048 Neon -->
-      <article
-        class="game-card reveal-up delay-3"
-        data-game-id="2048"
-        data-category="logic"
-        style="--card-accent: #a855f7; --card-accent-rgb: 168, 85, 247;"
-      >
-        <div class="flex items-start justify-between gap-4">
-          <!-- Custom SVG Icon: 2048 Neon -->
-          <div class="game-icon-stage">
-            <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="tileHeroGrad" x1="33" y1="33" x2="57" y2="57" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#c084fc" />
-                  <stop offset="50%" stop-color="#9333ea" />
-                  <stop offset="100%" stop-color="#6366f1" />
-                </linearGradient>
-                <filter id="neonGlow2048" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2.4" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-              <!-- Base Frame -->
-              <rect x="6" y="6" width="52" height="52" rx="11" fill="rgba(15, 23, 42, 0.65)" stroke="rgba(168, 85, 247, 0.28)" stroke-width="1.5" />
-              <!-- Tile 2 -->
-              <rect x="10" y="10" width="20" height="20" rx="5.5" fill="rgba(148, 163, 184, 0.14)" stroke="rgba(226, 232, 240, 0.22)" stroke-width="1" />
-              <text x="20" y="24.2" text-anchor="middle" fill="#cbd5e1" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="700">2</text>
-              <!-- Tile 4 -->
-              <rect x="34" y="10" width="20" height="20" rx="5.5" fill="rgba(99, 102, 241, 0.28)" stroke="rgba(129, 140, 248, 0.5)" stroke-width="1" />
-              <text x="44" y="24.2" text-anchor="middle" fill="#e0e7ff" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="700">4</text>
-              <!-- Tile 8 -->
-              <rect x="10" y="34" width="20" height="20" rx="5.5" fill="rgba(168, 85, 247, 0.30)" stroke="rgba(192, 132, 252, 0.55)" stroke-width="1" />
-              <text x="20" y="48.2" text-anchor="middle" fill="#f3e8ff" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="700">8</text>
-              <!-- Glowing Merge Tile: 2048 -->
-              <rect x="34" y="34" width="20" height="20" rx="5.5" fill="url(#tileHeroGrad)" filter="url(#neonGlow2048)" />
-              <rect x="34.5" y="34.5" width="19" height="19" rx="5" stroke="rgba(255, 255, 255, 0.48)" stroke-width="0.9" />
-              <text x="44" y="46.5" text-anchor="middle" fill="#ffffff" font-family="Space Grotesk, sans-serif" font-size="6.8" font-weight="700" letter-spacing="-0.2">2048</text>
-              <!-- Small Merge Arrow Sparkle -->
-              <path d="M30 20H34M20 30V34" stroke="rgba(192, 132, 252, 0.75)" stroke-width="1.6" stroke-linecap="round" />
-            </svg>
-          </div>
-
-          <div class="flex flex-col items-end gap-2">
+      <article class="game-card reveal-up delay-3" data-game-id="2048" data-category="logic" style="--card-accent: #a855f7; --card-accent-rgb: 168, 85, 247;">
+        <div class="game-card__art">
+          <div class="game-card__badge-float">
             <span class="game-chip">Logic</span>
-            <div class="flex items-center gap-2 text-xs text-slate-400" title="Mức độ khó: Trung bình">
-              <span>Độ khó: <strong class="font-medium text-slate-200">Vừa</strong></span>
+            <span class="difficulty-pill">
+              Vừa
               <span class="difficulty-meter" aria-hidden="true">
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot"></span>
               </span>
+            </span>
+          </div>
+          <!-- Illustrated Scene: Floating Neon Keycap Cascade -->
+          <svg class="game-card__art-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="nHero2048" x1="138" y1="36" x2="222" y2="122" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f0abfc" />
+                <stop offset="45%" stop-color="#a855f7" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+              <filter id="nGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="4.2" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <circle cx="180" cy="84" r="68" fill="rgba(168,85,247,0.22)" />
+            <!-- Left Floating 128 Tile -->
+            <g transform="translate(68 62) rotate(-14)">
+              <rect width="58" height="58" rx="14" fill="rgba(236,72,153,0.3)" stroke="#f472b6" stroke-width="1.8" />
+              <text x="29" y="36" text-anchor="middle" fill="#fce7f3" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="700">128</text>
+            </g>
+            <!-- Right Top 512 Tile -->
+            <g transform="translate(238 42) rotate(13)">
+              <rect width="56" height="56" rx="14" fill="rgba(245,158,11,0.32)" stroke="#fbbf24" stroke-width="1.8" />
+              <text x="28" y="34" text-anchor="middle" fill="#fef3c7" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="700">512</text>
+            </g>
+            <!-- Right Bottom 64 Tile -->
+            <g transform="translate(216 102) rotate(-8)">
+              <rect width="46" height="46" rx="12" fill="rgba(34,211,238,0.28)" stroke="#67e8f9" stroke-width="1.6" />
+              <text x="23" y="29" text-anchor="middle" fill="#ecfeff" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700">64</text>
+            </g>
+            <!-- Center Crown 2048 Tile -->
+            <g class="ma-float-slow" transform="translate(136 38)">
+              <rect x="0" y="6" width="88" height="84" rx="20" fill="#4c1d95" opacity="0.7" />
+              <rect x="0" y="0" width="88" height="84" rx="20" fill="url(#nHero2048)" filter="url(#nGlow)" />
+              <rect x="2" y="2" width="84" height="80" rx="18" stroke="rgba(255,255,255,0.68)" stroke-width="1.4" />
+              <text x="44" y="51" text-anchor="middle" fill="#090d1a" font-family="Space Grotesk, sans-serif" font-size="27" font-weight="700" letter-spacing="-0.8">2048</text>
+            </g>
+            <circle cx="118" cy="36" r="2.8" fill="#f0abfc" filter="url(#nGlow)" />
+            <circle cx="244" cy="134" r="2.4" fill="#67e8f9" filter="url(#nGlow)" />
+          </svg>
+        </div>
+
+        <div class="game-card__body">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.42rem]">2048 Neon</h2>
+            <span class="rounded-full bg-purple-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300 ring-1 ring-purple-400/35">Đua điểm</span>
+          </div>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+            Trượt mượt từng ô neon rực rỡ, hợp nhất không giới hạn ở chế độ Vô tận, Undo 5 bước &amp; đua điểm trực tiếp cùng bạn bè.
+          </p>
+          <div class="game-stats-row mt-4">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Điểm cao nhất</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="2048">Chưa có</span>
+            </div>
+            <div class="border-l border-slate-700/60 pl-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Lần đạt 2048</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-purple-300" data-wins-for="2048">0</span>
             </div>
           </div>
+          <a href="games/2048/index.html" class="btn-play mt-4" data-play-link="2048">
+            <span>Chơi ngay</span>
+            <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </a>
         </div>
-
-        <div class="mt-5 flex-1">
-          <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.35rem]">
-            2048 Neon
-          </h2>
-          <p class="mt-2 text-sm leading-relaxed text-slate-400">
-            Trượt và hợp nhất các khối số phát sáng neon theo lũy thừa của 2. Tối ưu từng nước đi để chạm mốc 2048 và xa hơn.
-          </p>
-        </div>
-
-        <div class="game-stats-row mt-5">
-          <div>
-            <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Điểm cao nhất</span>
-            <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="2048">
-              Chưa có
-            </span>
-          </div>
-          <div class="border-l border-slate-700/60 pl-3">
-            <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Trận đã thắng</span>
-            <span class="font-mono-num mt-0.5 block text-sm font-bold text-purple-300" data-wins-for="2048">
-              0
-            </span>
-          </div>
-        </div>
-
-        <a href="games/2048/index.html" class="btn-play mt-4" data-play-link="2048">
-          <span>Chơi ngay</span>
-          <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"></path>
-            <path d="M12 5l7 7-7 7"></path>
-          </svg>
-        </a>
       </article>
 
       <!-- CARD 3: Lật Thẻ 3D -->
-      <article
-        class="game-card reveal-up delay-4"
-        data-game-id="memory"
-        data-category="memory"
-        style="--card-accent: #34d399; --card-accent-rgb: 52, 211, 153;"
-      >
-        <div class="flex items-start justify-between gap-4">
-          <!-- Custom SVG Icon: Lật Thẻ 3D -->
-          <div class="game-icon-stage">
-            <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <defs>
-                <linearGradient id="memFrontGrad" x1="22" y1="12" x2="54" y2="52" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="rgba(52, 211, 153, 0.34)" />
-                  <stop offset="100%" stop-color="rgba(6, 78, 59, 0.78)" />
-                </linearGradient>
-                <linearGradient id="memStarGrad" x1="30" y1="22" x2="46" y2="42" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#a7f3d0" />
-                  <stop offset="100%" stop-color="#10b981" />
-                </linearGradient>
-                <filter id="memGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="2" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-              <!-- Back Tilted Card -->
-              <g transform="rotate(-11 24 34)">
-                <rect x="10" y="13" width="27" height="39" rx="6.5" fill="rgba(15, 23, 42, 0.85)" stroke="rgba(52, 211, 153, 0.38)" stroke-width="1.5" />
-                <rect x="14.5" y="17.5" width="18" height="30" rx="3.5" stroke="rgba(52, 211, 153, 0.25)" stroke-width="1" stroke-dasharray="2.5 2.5" />
-                <path d="M23.5 27L28 32.5L23.5 38L19 32.5L23.5 27Z" fill="rgba(52, 211, 153, 0.28)" stroke="rgba(110, 231, 183, 0.5)" stroke-width="1.2" />
-              </g>
-              <!-- Front Flipped 3D Card -->
-              <g transform="rotate(8 39 34)">
-                <rect x="24" y="12" width="28" height="40" rx="6.5" fill="url(#memFrontGrad)" stroke="#34d399" stroke-width="1.8" />
-                <rect x="27.5" y="15.5" width="21" height="33" rx="4" stroke="rgba(255, 255, 255, 0.16)" stroke-width="0.9" />
-                <!-- Radiant 4-point star emblem -->
-                <path
-                  d="M38 22.5L40.6 29.4L47.5 32L40.6 34.6L38 41.5L35.4 34.6L28.5 32L35.4 29.4L38 22.5Z"
-                  fill="url(#memStarGrad)"
-                  filter="url(#memGlow)"
-                />
-                <circle cx="38" cy="32" r="2.1" fill="#ecfdf5" />
-              </g>
-              <!-- Flip motion glint -->
-              <path d="M47 10L49 12M51 8V11" stroke="#a7f3d0" stroke-width="1.5" stroke-linecap="round" />
-            </svg>
-          </div>
-
-          <div class="flex flex-col items-end gap-2">
+      <article class="game-card reveal-up delay-4" data-game-id="memory" data-category="memory" style="--card-accent: #34d399; --card-accent-rgb: 52, 211, 153;">
+        <div class="game-card__art">
+          <div class="game-card__badge-float">
             <span class="game-chip">Trí nhớ</span>
-            <div class="flex items-center gap-2 text-xs text-slate-400" title="Mức độ khó: Dễ - Trung bình">
-              <span>Độ khó: <strong class="font-medium text-slate-200">Dễ - Vừa</strong></span>
+            <span class="difficulty-pill">
+              Dễ - Vừa
               <span class="difficulty-meter" aria-hidden="true">
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot"></span>
-                <span class="difficulty-dot"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
+                <span class="difficulty-dot"></span><span class="difficulty-dot"></span>
               </span>
+            </span>
+          </div>
+          <!-- Illustrated Scene: Holographic 3-Card Fan -->
+          <svg class="game-card__art-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="mCardMid" x1="140" y1="24" x2="220" y2="142" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="rgba(52,211,153,0.45)" />
+                <stop offset="55%" stop-color="rgba(6,78,59,0.9)" />
+                <stop offset="100%" stop-color="rgba(15,23,42,0.96)" />
+              </linearGradient>
+              <filter id="mGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.5" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <circle cx="180" cy="86" r="68" fill="rgba(52,211,153,0.2)" />
+            <!-- Left Back Card -->
+            <g transform="translate(116 38) rotate(-20)">
+              <rect width="66" height="94" rx="13" fill="rgba(15,23,42,0.92)" stroke="rgba(52,211,153,0.48)" stroke-width="1.8" />
+              <rect x="8" y="8" width="50" height="78" rx="8" stroke="rgba(52,211,153,0.26)" stroke-dasharray="3 3" />
+              <polygon points="33,31 46,47 33,63 20,47" fill="rgba(52,211,153,0.24)" stroke="#6ee7b7" stroke-width="1.4" />
+            </g>
+            <!-- Right Card (Cyan Diamond) -->
+            <g transform="translate(194 30) rotate(18)">
+              <rect width="66" height="94" rx="13" fill="rgba(14,34,58,0.92)" stroke="#38bdf8" stroke-width="1.8" />
+              <polygon points="22,36 44,36 51,46 33,68 15,46" fill="rgba(56,189,248,0.26)" stroke="#7dd3fc" stroke-width="1.8" />
+            </g>
+            <!-- Center Hero Card (Glowing Star) -->
+            <g class="ma-float-slow" transform="translate(144 26)">
+              <rect width="74" height="106" rx="14" fill="url(#mCardMid)" stroke="#6ee7b7" stroke-width="2.2" filter="url(#mGlow)" />
+              <rect x="6" y="6" width="62" height="94" rx="10" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
+              <path d="M37 31L42.5 46.5L58 52L42.5 57.5L37 73L31.5 57.5L16 52L31.5 46.5L37 31Z" fill="#a7f3d0" filter="url(#mGlow)" />
+              <circle cx="37" cy="52" r="4" fill="#ffffff" />
+            </g>
+            <path d="M98 34L101 26L104 34L112 37L104 40L101 48L98 40L90 37Z" fill="#6ee7b7" opacity="0.8" />
+            <circle cx="268" cy="118" r="2.6" fill="#67e8f9" filter="url(#mGlow)" />
+          </svg>
+        </div>
+
+        <div class="game-card__body">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.42rem]">Lật Thẻ 3D</h2>
+            <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-400/35">Cùng seed</span>
+          </div>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+            Xoay thẻ không gian 3D với 12 biểu tượng SVG phát sáng, combo chuỗi ghép đúng &amp; đua tốc độ trên cùng 1 bộ thẻ Online.
+          </p>
+          <div class="game-stats-row mt-4">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Thời gian nhanh nhất</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="memory">Chưa có</span>
+            </div>
+            <div class="border-l border-slate-700/60 pl-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Trận đã thắng</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-emerald-300" data-wins-for="memory">0</span>
             </div>
           </div>
+          <a href="games/memory/index.html" class="btn-play mt-4" data-play-link="memory">
+            <span>Chơi ngay</span>
+            <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </a>
         </div>
-
-        <div class="mt-5 flex-1">
-          <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.35rem]">
-            Lật Thẻ 3D
-          </h2>
-          <p class="mt-2 text-sm leading-relaxed text-slate-400">
-            Hiệu ứng xoay thẻ không gian 3D sống động. Ghi nhớ vị trí từng biểu tượng, ghép cặp liên hoàn để tối đa hóa combo điểm.
-          </p>
-        </div>
-
-        <div class="game-stats-row mt-5">
-          <div>
-            <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Thời gian nhanh nhất</span>
-            <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="memory">
-              Chưa có
-            </span>
-          </div>
-          <div class="border-l border-slate-700/60 pl-3">
-            <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Trận đã thắng</span>
-            <span class="font-mono-num mt-0.5 block text-sm font-bold text-emerald-300" data-wins-for="memory">
-              0
-            </span>
-          </div>
-        </div>
-
-        <a href="games/memory/index.html" class="btn-play mt-4" data-play-link="memory">
-          <span>Chơi ngay</span>
-          <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"></path>
-            <path d="M12 5l7 7-7 7"></path>
-          </svg>
-        </a>
       </article>
 
       <!-- CARD 4: Sudoku Zen -->
-      <article
-        class="game-card reveal-up delay-5"
-        data-game-id="sudoku"
-        data-category="logic"
-        style="--card-accent: #f59e0b; --card-accent-rgb: 245, 158, 11;"
-      >
-        <div class="flex items-start justify-between gap-4">
-          <!-- Custom SVG Icon: Sudoku Zen -->
-          <div class="game-icon-stage">
-            <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <article class="game-card reveal-up delay-5" data-game-id="sudoku" data-category="logic" style="--card-accent: #f59e0b; --card-accent-rgb: 245, 158, 11;">
+        <div class="game-card__art">
+          <div class="game-card__badge-float">
+            <span class="game-chip">Logic</span>
+            <span class="difficulty-pill">
+              Tùy chọn
+              <span class="difficulty-meter" aria-hidden="true">
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot"></span>
+              </span>
+            </span>
+          </div>
+          <!-- Illustrated Scene: Sacred Geometry Amber Mandala + 3x3 Zen Grid -->
+          <svg class="game-card__art-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+            <defs>
+              <filter id="sGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="3.4" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <!-- Concentric Zen Rings -->
+            <circle cx="180" cy="84" r="68" stroke="rgba(245,158,11,0.18)" stroke-width="1.2" stroke-dasharray="4 6" />
+            <circle cx="180" cy="84" r="56" stroke="rgba(251,191,36,0.28)" stroke-width="1" />
+            <circle cx="180" cy="84" r="50" fill="rgba(245,158,11,0.14)" />
+            <!-- Sculpted 3x3 Golden Tablet -->
+            <g class="ma-float-slow" transform="translate(128 32)">
+              <rect width="104" height="104" rx="18" fill="rgba(12,18,32,0.9)" stroke="#fbbf24" stroke-width="2" />
+              <rect x="36" y="36" width="32" height="32" rx="7" fill="rgba(245,158,11,0.34)" stroke="#fde68a" stroke-width="1.5" filter="url(#sGlow)" />
+              <line x1="35" y1="8" x2="35" y2="96" stroke="rgba(245,158,11,0.38)" stroke-width="1.5" />
+              <line x1="69" y1="8" x2="69" y2="96" stroke="rgba(245,158,11,0.38)" stroke-width="1.5" />
+              <line x1="8" y1="35" x2="96" y2="35" stroke="rgba(245,158,11,0.38)" stroke-width="1.5" />
+              <line x1="8" y1="69" x2="96" y2="69" stroke="rgba(245,158,11,0.38)" stroke-width="1.5" />
+              <text x="21" y="27" text-anchor="middle" fill="#cbd5e1" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="600">9</text>
+              <text x="83" y="27" text-anchor="middle" fill="#fcd34d" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="700">3</text>
+              <text x="52" y="59" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="22" font-weight="700">7</text>
+              <text x="21" y="88" text-anchor="middle" fill="#fcd34d" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="700">4</text>
+              <text x="83" y="88" text-anchor="middle" fill="#cbd5e1" font-family="Space Grotesk, sans-serif" font-size="18" font-weight="600">1</text>
+            </g>
+            <circle cx="88" cy="60" r="2.6" fill="#fcd34d" filter="url(#sGlow)" />
+            <circle cx="272" cy="112" r="2.6" fill="#fb923c" filter="url(#sGlow)" />
+          </svg>
+        </div>
+
+        <div class="game-card__body">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.42rem]">Sudoku Zen</h2>
+            <span class="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/35">Cùng đề</span>
+          </div>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+            Thuật toán MRV sinh đề duy nhất 1 nghiệm, ghi chú thông minh, highlight đa lớp &amp; đua tốc độ cùng 1 bảng số Online.
+          </p>
+          <div class="game-stats-row mt-4">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Điểm cao nhất</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="sudoku">Chưa có</span>
+            </div>
+            <div class="border-l border-slate-700/60 pl-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Trận đã thắng</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-amber-300" data-wins-for="sudoku">0</span>
+            </div>
+          </div>
+          <a href="games/sudoku/index.html" class="btn-play mt-4" data-play-link="sudoku">
+            <span>Chơi ngay</span>
+            <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- CARD 5: Nối Từ Tiếng Việt (Full-Width Featured Showcase) -->
+      <article class="game-card reveal-up delay-5 md:col-span-2" data-game-id="noitu" data-category="strategy" style="--card-accent: #ec4899; --card-accent-rgb: 236, 72, 153;">
+        <div class="grid grid-cols-1 md:grid-cols-12">
+          <!-- Wide Illustrated Word-Bridge Banner -->
+          <div class="game-card__art md:col-span-6 md:h-auto md:min-h-[220px] md:border-b-0 md:border-r md:border-pink-500/20">
+            <div class="game-card__badge-float">
+              <span class="game-chip">Chiến thuật</span>
+              <span class="difficulty-pill" style="border-color:rgba(34,211,238,0.42);color:#a5f3fc;">MỚI · 2–6 ONLINE</span>
+            </div>
+            <svg class="game-card__art-svg" style="max-width:460px;" viewBox="0 0 420 190" fill="none" aria-hidden="true">
               <defs>
-                <linearGradient id="sudokuCellGrad" x1="23" y1="23" x2="41" y2="41" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="rgba(251, 191, 36, 0.36)" />
-                  <stop offset="100%" stop-color="rgba(217, 119, 6, 0.2)" />
-                </linearGradient>
-                <filter id="sudokuGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="1.9" result="blur" />
-                  <feMerge>
-                    <feMergeNode in="blur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
+                <filter id="ntGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4" result="b" />
+                  <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
                 </filter>
+                <linearGradient id="ntArc" x1="120" y1="68" x2="300" y2="128" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22d3ee" />
+                  <stop offset="50%" stop-color="#fbbf24" />
+                  <stop offset="100%" stop-color="#ec4899" />
+                </linearGradient>
               </defs>
-              <!-- Outer Zen Square -->
-              <rect x="7" y="7" width="50" height="50" rx="11" fill="rgba(15, 23, 42, 0.65)" stroke="rgba(245, 158, 11, 0.42)" stroke-width="1.6" />
-              <!-- Highlighted center cell -->
-              <rect x="24" y="24" width="16" height="16" rx="3.5" fill="url(#sudokuCellGrad)" stroke="#fbbf24" stroke-width="1.3" filter="url(#sudokuGlow)" />
-              <!-- Crisp 3x3 Sudoku Grid Lines -->
-              <line x1="23.7" y1="10" x2="23.7" y2="54" stroke="rgba(245, 158, 11, 0.32)" stroke-width="1.4" stroke-linecap="round" />
-              <line x1="40.3" y1="10" x2="40.3" y2="54" stroke="rgba(245, 158, 11, 0.32)" stroke-width="1.4" stroke-linecap="round" />
-              <line x1="10" y1="23.7" x2="54" y2="23.7" stroke="rgba(245, 158, 11, 0.32)" stroke-width="1.4" stroke-linecap="round" />
-              <line x1="10" y1="40.3" x2="54" y2="40.3" stroke="rgba(245, 158, 11, 0.32)" stroke-width="1.4" stroke-linecap="round" />
-              <!-- Harmonious Numbers -->
-              <text x="15.8" y="20" text-anchor="middle" fill="#cbd5e1" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="600">9</text>
-              <text x="48.2" y="20" text-anchor="middle" fill="#fcd34d" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="700">3</text>
-              <text x="32" y="36" text-anchor="middle" fill="#fffbeb" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700">7</text>
-              <text x="15.8" y="51.2" text-anchor="middle" fill="#fcd34d" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="700">4</text>
-              <text x="48.2" y="51.2" text-anchor="middle" fill="#cbd5e1" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="600">1</text>
-              <!-- Minimal Zen dots for empty cells -->
-              <circle cx="32" cy="15.8" r="1.5" fill="rgba(148, 163, 184, 0.35)" />
-              <circle cx="15.8" cy="32" r="1.5" fill="rgba(148, 163, 184, 0.35)" />
-              <circle cx="48.2" cy="32" r="1.5" fill="rgba(148, 163, 184, 0.35)" />
-              <circle cx="32" cy="48.2" r="1.5" fill="rgba(148, 163, 184, 0.35)" />
+              <circle cx="112" cy="76" r="56" fill="rgba(34,211,238,0.18)" />
+              <circle cx="310" cy="120" r="58" fill="rgba(236,72,153,0.22)" />
+              <!-- Energy Connector Arc -->
+              <path d="M180 72 C245 72, 175 128, 240 128" stroke="url(#ntArc)" stroke-width="3.2" stroke-linecap="round" filter="url(#ntGlow)" />
+              <circle cx="210" cy="100" r="5" fill="#fde68a" filter="url(#ntGlow)" />
+              <!-- Cyan Player Capsule -->
+              <g class="ma-float-slow" transform="translate(36 48)">
+                <rect width="146" height="48" rx="24" fill="rgba(8,28,46,0.92)" stroke="#22d3ee" stroke-width="2.2" filter="url(#ntGlow)" />
+                <text x="73" y="30" text-anchor="middle" fill="#ecfeff" font-family="Be Vietnam Pro, sans-serif" font-size="16" font-weight="700">Học <tspan fill="#fde68a">sinh</tspan></text>
+              </g>
+              <!-- Magenta AI/Opponent Capsule -->
+              <g transform="translate(238 104)">
+                <rect width="146" height="48" rx="24" fill="rgba(42,14,48,0.92)" stroke="#ec4899" stroke-width="2.2" filter="url(#ntGlow)" />
+                <text x="73" y="30" text-anchor="middle" fill="#fdf2f8" font-family="Be Vietnam Pro, sans-serif" font-size="16" font-weight="700"><tspan fill="#fde68a">Sinh</tspan> viên</text>
+              </g>
+              <!-- Small Floating Combo Badge -->
+              <g transform="translate(258 34) rotate(6)">
+                <rect width="92" height="28" rx="14" fill="rgba(245,158,11,0.95)" />
+                <text x="46" y="18.5" text-anchor="middle" fill="#0b0f19" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="700">COMBO ×10!</text>
+              </g>
             </svg>
           </div>
 
-          <div class="flex flex-col items-end gap-2">
-            <span class="game-chip">Logic</span>
-            <div class="flex items-center gap-2 text-xs text-slate-400" title="Mức độ khó: Tùy chọn (Dễ → Chuyên gia)">
-              <span>Độ khó: <strong class="font-medium text-slate-200">Tùy chọn</strong></span>
-              <span class="difficulty-meter" aria-hidden="true">
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot is-filled"></span>
-                <span class="difficulty-dot"></span>
-              </span>
+          <div class="game-card__body md:col-span-6 md:justify-center md:p-7">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="font-display text-2xl font-bold tracking-tight text-white">Nối Từ Tiếng Việt</h2>
+              <span class="rounded-full bg-pink-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-pink-300 ring-1 ring-pink-400/35">756+ từ điển</span>
             </div>
-          </div>
-        </div>
-
-        <div class="mt-5 flex-1">
-          <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.35rem]">
-            Sudoku Zen
-          </h2>
-          <p class="mt-2 text-sm leading-relaxed text-slate-400">
-            Không gian giải đố 9×9 tĩnh tại với ghi chú thông minh, gợi ý tinh tế và nhiều cấp độ từ thư giãn đến chuyên gia.
-          </p>
-        </div>
-
-        <div class="game-stats-row mt-5">
-          <div>
-            <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Điểm cao nhất</span>
-            <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="sudoku">
-              Chưa có
-            </span>
-          </div>
-          <div class="border-l border-slate-700/60 pl-3">
-            <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Trận đã thắng</span>
-            <span class="font-mono-num mt-0.5 block text-sm font-bold text-amber-300" data-wins-for="sudoku">
-              0
-            </span>
-          </div>
-        </div>
-
-        <a href="games/sudoku/index.html" class="btn-play mt-4" data-play-link="sudoku">
-          <span>Chơi ngay</span>
-          <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14"></path>
-            <path d="M12 5l7 7-7 7"></path>
-          </svg>
-        </a>
-      </article>
-
-      <!-- CARD 5: Nối Từ Tiếng Việt (Featured Wide Card) -->
-      <article
-        class="game-card reveal-up delay-5 md:col-span-2"
-        data-game-id="noitu"
-        data-category="strategy"
-        style="--card-accent: #ec4899; --card-accent-rgb: 236, 72, 153;"
-      >
-        <div class="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-center md:max-w-xl">
-            <div class="game-icon-stage">
-              <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs>
-                  <linearGradient id="ntGradA" x1="8" y1="14" x2="36" y2="34" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#22d3ee" />
-                    <stop offset="100%" stop-color="#0284c7" />
-                  </linearGradient>
-                  <linearGradient id="ntGradB" x1="28" y1="30" x2="56" y2="50" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#c084fc" />
-                    <stop offset="100%" stop-color="#ec4899" />
-                  </linearGradient>
-                </defs>
-                <rect x="6" y="13" width="32" height="17" rx="8.5" fill="rgba(34, 211, 238, 0.16)" stroke="url(#ntGradA)" stroke-width="2.2" />
-                <circle cx="15" cy="21.5" r="2.2" fill="#67e8f9" />
-                <line x1="21" y1="21.5" x2="31" y2="21.5" stroke="#a5f3fc" stroke-width="2.4" stroke-linecap="round" />
-                <path d="M39 21.5C45 21.5 46 28 38 32C30 36 22 36 22 36" stroke="#fde68a" stroke-width="2" stroke-linecap="round" stroke-dasharray="2.5 3" />
-                <rect x="26" y="34" width="32" height="17" rx="8.5" fill="rgba(236, 72, 153, 0.18)" stroke="url(#ntGradB)" stroke-width="2.2" />
-                <line x1="33" y1="42.5" x2="43" y2="42.5" stroke="#fbcfe8" stroke-width="2.4" stroke-linecap="round" />
-                <circle cx="49" cy="42.5" r="2.2" fill="#f472b6" />
-              </svg>
-            </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="game-chip">Chiến thuật</span>
-                <span class="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-cyan-200">Mới</span>
-                <span class="text-xs text-slate-400">Độ khó: <strong class="font-medium text-slate-200">Vừa - Khó</strong></span>
-              </div>
-              <h2 class="font-display mt-2 text-xl font-bold tracking-tight text-white sm:text-[1.4rem]">
-                Nối Từ Tiếng Việt
-              </h2>
-              <p class="mt-1.5 text-sm leading-relaxed text-slate-400">
-                Đấu phản xạ nối từ ghép 2 tiếng với AI trong 15 giây/lượt. Tạo chuỗi Combo tốc độ và dồn đối thủ vào từ chết!
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-3 md:min-w-[260px]">
-            <div class="game-stats-row">
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-300/85">
+              Đấu phản xạ nối từ ghép 2 tiếng cực cuốn với AI hoặc mở phòng Online 2–6 người xoay vòng, thanh đếm ngược 15s kịch tính, Combo tốc độ nổ hạt &amp; dễ dàng nâng cấp lên 30.000 từ.
+            </p>
+            <div class="game-stats-row mt-5">
               <div>
-                <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Chuỗi dài nhất</span>
-                <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="noitu">
-                  Chưa có
-                </span>
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Chuỗi dài nhất</span>
+                <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="noitu">Chưa có</span>
               </div>
               <div class="border-l border-slate-700/60 pl-3">
-                <span class="block text-[11px] font-medium uppercase tracking-wider text-slate-400">Trận đã thắng</span>
-                <span class="font-mono-num mt-0.5 block text-sm font-bold text-pink-300" data-wins-for="noitu">
-                  0
-                </span>
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Trận đã thắng</span>
+                <span class="font-mono-num mt-0.5 block text-sm font-bold text-pink-300" data-wins-for="noitu">0</span>
               </div>
             </div>
-            <a href="games/noitu/index.html" class="btn-play" data-play-link="noitu">
-              <span>Chơi ngay</span>
-              <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M5 12h14"></path>
-                <path d="M12 5l7 7-7 7"></path>
+            <a href="games/noitu/index.html" class="btn-play mt-4" data-play-link="noitu">
+              <span>Vào đấu Nối Từ</span>
+              <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
               </svg>
             </a>
           </div>
@@ -705,52 +560,45 @@
     <!-- Minimal Footer -->
     <footer class="mt-14 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-7 text-xs text-slate-500 sm:flex-row">
       <p class="flex items-center gap-2">
-        <span class="font-display font-semibold tracking-wider text-slate-300">MIND ARENA</span>
+        <span class="font-display font-bold tracking-wider text-slate-300">MIND ARENA</span>
         <span aria-hidden="true">·</span>
-        <span>Âm thanh Web Audio API &amp; lưu trữ cục bộ an toàn</span>
+        <span>Web Audio API · Firebase Online · Lưu trữ tự động</span>
       </p>
-      <div class="flex items-center gap-4">
-        <span id="storage-status" class="inline-flex items-center gap-1.5 text-slate-400">
-          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
-          Tự động lưu kỷ lục
-        </span>
-      </div>
+      <span id="storage-status" class="inline-flex items-center gap-1.5 text-slate-400">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+        Sẵn sàng lưu kỷ lục
+      </span>
     </footer>
   </main>
 
-  <!-- Shared Modules (load order: storage -> audio -> firebase-config -> online) -->
+  <!-- Shared Modules -->
   <script src="shared/storage.js"></script>
   <script src="shared/audio.js"></script>
   <script src="shared/firebase-config.js"></script>
   <script src="shared/online.js"></script>
+  <script src="shared/fx.js"></script>
 
-  <!-- Homepage Controller -->
   <script>
     (function () {
       'use strict';
 
       var SVG_SOUND_ON =
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M11 5L6 9H2v6h4l5 4V5z"></path>' +
-          '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
-          '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
+          '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
         '</svg>';
-
       var SVG_SOUND_OFF =
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
-          '<path d="M11 5L6 9H2v6h4l5 4V5z"></path>' +
-          '<line x1="23" y1="9" x2="17" y2="15"></line>' +
-          '<line x1="17" y1="9" x2="23" y2="15"></line>' +
+          '<path d="M11 5L6 9H2v6h4l5 4V5z"></path><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>' +
         '</svg>';
 
       var Storage = window.MindArenaStorage;
       var AudioFX = window.MindArenaAudio;
 
       var totalWinsEl = document.getElementById('total-wins-count');
+      var heroWinsEl = document.getElementById('hero-wins-mirror');
       var soundBtn = document.getElementById('sound-toggle-btn');
       var soundIcon = document.getElementById('sound-toggle-icon');
       var soundLabel = document.getElementById('sound-toggle-label');
-      var storageStatusEl = document.getElementById('storage-status');
       var filterTabs = Array.prototype.slice.call(document.querySelectorAll('.filter-tab'));
       var filterSummaryEl = document.getElementById('filter-summary');
       var cards = Array.prototype.slice.call(document.querySelectorAll('.game-card'));
@@ -761,180 +609,93 @@
         if (num <= 0) return 'Chưa có';
         if (gameId === 'memory') {
           var totalSec = Math.floor(num);
-          var mins = Math.floor(totalSec / 60);
-          var secs = totalSec % 60;
-          return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+          return String(Math.floor(totalSec / 60)).padStart(2, '0') + ':' + String(totalSec % 60).padStart(2, '0');
         }
-        if (gameId === 'noitu') {
-          return num.toLocaleString('vi-VN') + ' từ';
-        }
-        try {
-          return num.toLocaleString('vi-VN') + ' điểm';
-        } catch (err) {
-          return num + ' điểm';
-        }
+        if (gameId === 'noitu') return num.toLocaleString('vi-VN') + ' từ';
+        return num.toLocaleString('vi-VN') + ' điểm';
       }
 
       function renderStats() {
         if (!Storage) return;
-
-        var totalWins = Storage.getTotalWins();
-        if (totalWinsEl) {
-          totalWinsEl.textContent = totalWins.toLocaleString('vi-VN');
-        }
+        var totalWins = Storage.getTotalWins().toLocaleString('vi-VN');
+        if (totalWinsEl) totalWinsEl.textContent = totalWins;
+        if (heroWinsEl) heroWinsEl.textContent = totalWins;
 
         cards.forEach(function (card) {
           var gameId = card.getAttribute('data-game-id');
           if (!gameId) return;
           var stats = Storage.getGameStats(gameId);
-
           var highScoreEl = card.querySelector('[data-highscore-for="' + gameId + '"]');
           var winsEl = card.querySelector('[data-wins-for="' + gameId + '"]');
-
           if (highScoreEl) {
             highScoreEl.textContent = formatScore(stats.highScore, gameId);
             highScoreEl.classList.toggle('text-slate-400', stats.highScore <= 0);
             highScoreEl.classList.toggle('text-slate-100', stats.highScore > 0);
           }
-          if (winsEl) {
-            winsEl.textContent = (stats.wins || 0).toLocaleString('vi-VN');
-          }
+          if (winsEl) winsEl.textContent = (stats.wins || 0).toLocaleString('vi-VN');
         });
-
-        if (storageStatusEl && !Storage.isPersistent()) {
-          storageStatusEl.innerHTML =
-            '<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>Chế độ lưu tạm thời';
-        }
       }
 
       function syncSoundUI(muted) {
         if (!soundBtn) return;
         soundBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
         soundBtn.setAttribute('aria-label', muted ? 'Bật âm thanh' : 'Tắt âm thanh');
-        soundBtn.title = muted ? 'Âm thanh đang tắt — nhấn để bật' : 'Âm thanh đang bật — nhấn để tắt';
-
         if (soundIcon) {
           soundIcon.innerHTML = muted ? SVG_SOUND_OFF : SVG_SOUND_ON;
           soundIcon.classList.toggle('text-sky-300', !muted);
           soundIcon.classList.toggle('text-slate-400', muted);
         }
-        if (soundLabel) {
-          soundLabel.textContent = muted ? 'Đã tắt' : 'Âm thanh';
-        }
-      }
-
-      function updateFilterCounts() {
-        var counts = { all: totalGames };
-        cards.forEach(function (card) {
-          var cat = card.getAttribute('data-category');
-          if (!cat) return;
-          counts[cat] = (counts[cat] || 0) + 1;
-        });
-        Object.keys(counts).forEach(function (key) {
-          var badge = document.querySelector('[data-count-for="' + key + '"]');
-          if (badge) badge.textContent = String(counts[key]);
-        });
+        if (soundLabel) soundLabel.textContent = muted ? 'Đã tắt' : 'Âm thanh';
       }
 
       function applyFilter(category, playSound) {
-        if (playSound && AudioFX) {
-          AudioFX.playClick();
-        }
-
+        if (playSound && AudioFX) AudioFX.playClick();
         filterTabs.forEach(function (tab) {
           var isActive = tab.getAttribute('data-filter') === category;
           tab.classList.toggle('is-active', isActive);
           tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
         });
-
-        var visibleIndex = 0;
+        var visible = 0;
         cards.forEach(function (card) {
           var matches = category === 'all' || card.getAttribute('data-category') === category;
           card.classList.remove('is-entering', 'reveal-up', 'delay-2', 'delay-3', 'delay-4', 'delay-5');
           if (matches) {
             card.classList.remove('is-hidden');
-            // Reflow để replay hiệu ứng mượt mà khi đổi bộ lọc
             void card.offsetWidth;
-            card.style.animationDelay = (visibleIndex * 0.055) + 's';
+            card.style.animationDelay = (visible * 0.05) + 's';
             card.classList.add('is-entering');
-            visibleIndex += 1;
+            visible++;
           } else {
             card.classList.add('is-hidden');
           }
         });
-
         if (filterSummaryEl) {
-          filterSummaryEl.innerHTML =
-            'Đang hiển thị <span class="font-mono-num font-semibold text-slate-200">' +
-            visibleIndex +
-            '</span> / ' + totalGames + ' trò chơi';
+          filterSummaryEl.innerHTML = 'Đang hiển thị <span class="font-mono-num font-semibold text-slate-100">' + visible + '</span> / ' + totalGames + ' đấu trường';
         }
       }
 
-      // Spotlight theo con trỏ chuột (chỉ bật trên thiết bị có chuột fine pointer)
-      if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
-        cards.forEach(function (card) {
-          card.addEventListener('pointermove', function (event) {
-            var rect = card.getBoundingClientRect();
-            var x = event.clientX - rect.left;
-            var y = event.clientY - rect.top;
-            card.style.setProperty('--spot-x', x + 'px');
-            card.style.setProperty('--spot-y', y + 'px');
-          });
-          card.addEventListener('pointerenter', function () {
-            if (AudioFX) AudioFX.playHover();
-          });
-        });
-      }
-
-      // Sự kiện lọc thể loại
       filterTabs.forEach(function (tab) {
-        tab.addEventListener('click', function () {
-          applyFilter(tab.getAttribute('data-filter'), true);
-        });
+        tab.addEventListener('click', function () { applyFilter(tab.getAttribute('data-filter'), true); });
       });
 
-      // Nút bật/tắt âm thanh
       if (soundBtn) {
         soundBtn.addEventListener('click', function () {
-          if (AudioFX) {
-            syncSoundUI(AudioFX.toggleMute());
-          } else if (Storage) {
-            syncSoundUI(Storage.setMuted(!Storage.isMuted()));
-          }
+          if (AudioFX) syncSoundUI(AudioFX.toggleMute());
         });
       }
 
-      // Âm click êm tai khi nhấn nút "Chơi ngay"
       document.querySelectorAll('[data-play-link]').forEach(function (link) {
         link.addEventListener('click', function (event) {
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
-            return;
-          }
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
           if (AudioFX && !AudioFX.isMuted()) {
             event.preventDefault();
             AudioFX.playClick();
-            var targetHref = link.getAttribute('href');
-            setTimeout(function () {
-              window.location.href = targetHref;
-            }, 90);
+            var href = link.getAttribute('href');
+            setTimeout(function () { window.location.href = href; }, 90);
           }
         });
       });
 
-      // Đồng bộ realtime khi stats hoặc mute thay đổi
-      window.addEventListener('mindarena:statschange', renderStats);
-      window.addEventListener('mindarena:mutechange', function (event) {
-        syncSoundUI(Boolean(event.detail && event.detail.muted));
-      });
-
-      // Mở khóa AudioContext ở lần chạm đầu tiên
-      document.addEventListener('pointerdown', function unlockOnce() {
-        if (AudioFX) AudioFX.unlock();
-        document.removeEventListener('pointerdown', unlockOnce);
-      }, { passive: true });
-
-      // Khởi tạo hồ sơ online trên header trang chủ
       var homeProfBtn = document.getElementById('home-profile-btn');
       function syncHomeProfile() {
         if (!window.MindArenaOnline || !homeProfBtn) return;
@@ -953,10 +714,15 @@
         syncHomeProfile();
       }
 
-      // Khởi tạo giao diện ban đầu
-      updateFilterCounts();
+      window.addEventListener('mindarena:statschange', renderStats);
+      window.addEventListener('mindarena:mutechange', function (e) { syncSoundUI(Boolean(e.detail && e.detail.muted)); });
+      document.addEventListener('pointerdown', function unlockOnce() {
+        if (AudioFX) AudioFX.unlock();
+        document.removeEventListener('pointerdown', unlockOnce);
+      }, { passive: true });
+
       renderStats();
-      syncSoundUI(AudioFX ? AudioFX.isMuted() : (Storage ? Storage.isMuted() : false));
+      syncSoundUI(AudioFX ? AudioFX.isMuted() : false);
     })();
   </script>
 </body>

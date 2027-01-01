@@ -124,17 +124,20 @@
   position: relative;
   width: var(--sdk-board-size);
   height: var(--sdk-board-size);
-  padding: clamp(7px, 1.3vw, 12px);
-  border-radius: clamp(16px, 2.4vw, 24px);
-  background: linear-gradient(155deg, rgba(24, 30, 50, 0.74) 0%, rgba(10, 14, 26, 0.88) 100%);
-  backdrop-filter: blur(22px) saturate(145%);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  border: 1px solid rgba(var(--sdk-accent-rgb), 0.24);
+  padding: clamp(8px, 1.4vw, 13px);
+  border-radius: clamp(18px, 2.6vw, 26px);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.22), transparent 52%),
+    radial-gradient(circle at 50% 100%, rgba(217, 119, 6, 0.16), transparent 52%),
+    linear-gradient(155deg, rgba(26, 28, 48, 0.88) 0%, rgba(8, 11, 22, 0.96) 100%);
+  backdrop-filter: blur(26px) saturate(160%);
+  -webkit-backdrop-filter: blur(26px) saturate(160%);
+  border: 1px solid rgba(251, 191, 36, 0.36);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 0 32px rgba(var(--sdk-accent-rgb), 0.05),
-    0 26px 60px -24px rgba(2, 6, 23, 0.96),
-    0 0 54px -26px rgba(var(--sdk-accent-rgb), 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 0 38px rgba(245, 158, 11, 0.08),
+    0 32px 72px -24px rgba(0, 0, 0, 0.98),
+    0 0 60px -24px rgba(245, 158, 11, 0.52);
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
