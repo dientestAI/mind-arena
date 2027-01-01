@@ -8,7 +8,7 @@
 
   var STORAGE_KEY = 'mind_arena_data_v1';
   var SCHEMA_VERSION = 1;
-  var KNOWN_GAMES = ['caro', '2048', 'memory', 'sudoku'];
+  var KNOWN_GAMES = ['caro', '2048', 'memory', 'sudoku', 'noitu', 'oanquan', 'typhu', 'chess', 'minesweeper'];
 
   var memoryFallback = null;
   var canUseStorage = (function () {

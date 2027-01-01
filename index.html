@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070a14" />
-  <meta name="description" content="MIND ARENA — Đấu trường trí tuệ thế hệ mới: Cờ Caro AI, 2048 Neon, Lật Thẻ 3D, Sudoku Zen & Nối Từ Tiếng Việt." />
+  <meta name="description" content="MIND ARENA — Đấu trường trí tuệ 9 trò chơi: Ô Ăn Quan, Cờ Tỷ Phú, Cờ Vua AI, Cờ Caro 3D, 2048 Neon 3D, Sudoku Zen 3D, Dò Mìn Cyber, Lật Thẻ 3D & Nối Từ Tiếng Việt." />
   <title>MIND ARENA — Cổng Game Đấu Trí</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -124,14 +124,14 @@
       </h1>
 
       <p class="reveal-up delay-2 mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-300/85 sm:text-base">
-        5 tựa game đấu trí kinh điển được tái thiết kế với ánh sáng neon thế hệ mới,
-        hiệu ứng vật lý mượt mà, âm thanh tổng hợp và sảnh đấu Online trực tuyến.
+        9 tựa game đấu trí &amp; dân gian kinh điển với đồ họa 3D WebGL, neon glassmorphism,
+        âm thanh tổng hợp và từ điển Nối Từ hơn 2.840 từ ghép tiếng Việt.
       </p>
 
       <!-- Hero Actions + Live Stats Strip -->
       <div class="reveal-up delay-3 mt-7 flex flex-wrap items-center justify-center gap-3">
         <a href="#games-grid" class="ma-btn ma-btn--primary" style="height:46px;padding:0 1.45rem;border-radius:999px;font-size:0.92rem;">
-          Khám phá 5 trò chơi ↓
+          Khám phá 9 trò chơi ↓
         </a>
         <a href="online.html" class="btn-secondary-glass" style="height:46px;padding:0 1.35rem;border-radius:999px;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -144,7 +144,7 @@
 
       <div class="reveal-up delay-4 mt-7 flex justify-center">
         <div class="hero-stats-strip">
-          <span class="hero-stat-item"><span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span> <strong>5</strong> trò chơi</span>
+          <span class="hero-stat-item"><span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span> <strong>9</strong> trò chơi</span>
           <span class="h-3.5 w-px bg-slate-700/80" aria-hidden="true"></span>
           <span class="hero-stat-item"><span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span> <strong id="hero-wins-mirror">0</strong> ván thắng của bạn</span>
           <span class="h-3.5 w-px bg-slate-700/80" aria-hidden="true"></span>
@@ -158,15 +158,19 @@
       <div id="filter-dock" class="filter-dock" role="tablist" aria-label="Thể loại game">
         <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
           <span>Tất cả</span>
-          <span class="filter-tab__count" data-count-for="all">5</span>
+          <span class="filter-tab__count" data-count-for="all">9</span>
+        </button>
+        <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="board">
+          <span>Dân gian &amp; Board</span>
+          <span class="filter-tab__count" data-count-for="board">2</span>
         </button>
         <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="strategy">
           <span>Chiến thuật</span>
-          <span class="filter-tab__count" data-count-for="strategy">2</span>
+          <span class="filter-tab__count" data-count-for="strategy">3</span>
         </button>
         <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="logic">
           <span>Logic</span>
-          <span class="filter-tab__count" data-count-for="logic">2</span>
+          <span class="filter-tab__count" data-count-for="logic">3</span>
         </button>
         <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="memory">
           <span>Trí nhớ</span>
@@ -175,7 +179,7 @@
       </div>
 
       <p id="filter-summary" class="text-xs font-medium text-slate-400 sm:text-sm" aria-live="polite">
-        Đang hiển thị <span class="font-mono-num font-semibold text-slate-100">5</span> / 5 đấu trường
+        Đang hiển thị <span class="font-mono-num font-semibold text-slate-100">9</span> / 9 đấu trường
       </p>
     </section>
 
@@ -492,7 +496,220 @@
         </div>
       </article>
 
-      <!-- CARD 5: Nối Từ Tiếng Việt (Full-Width Featured Showcase) -->
+      <!-- CARD 5: Ô Ăn Quan -->
+      <article class="game-card reveal-up delay-2" data-game-id="oanquan" data-category="board" style="--card-accent: #fb923c; --card-accent-rgb: 251, 146, 60;">
+        <div class="game-card__art">
+          <div class="game-card__badge-float">
+            <span class="game-chip">Dân gian</span>
+            <span class="difficulty-pill">
+              Vừa
+              <span class="difficulty-meter" aria-hidden="true">
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot"></span>
+              </span>
+            </span>
+          </div>
+          <svg class="game-card__art-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+            <circle cx="180" cy="84" r="68" fill="rgba(251,146,60,0.18)" />
+            <rect x="44" y="42" width="272" height="84" rx="42" fill="#23140e" stroke="#fbbf24" stroke-width="2.2" />
+            <path d="M98 48V120M262 48V120M98 84H262" stroke="rgba(251,191,36,0.35)" stroke-width="1.6" />
+            <circle cx="72" cy="84" r="14" fill="#fb7185" stroke="#fef08a" stroke-width="2" />
+            <circle cx="288" cy="84" r="14" fill="#fb7185" stroke="#fef08a" stroke-width="2" />
+            <circle cx="122" cy="66" r="5" fill="#fde68a" /><circle cx="134" cy="69" r="5" fill="#34d399" />
+            <circle cx="164" cy="66" r="5" fill="#38bdf8" /><circle cx="206" cy="68" r="5" fill="#f472b6" />
+            <circle cx="126" cy="102" r="5" fill="#38bdf8" /><circle cx="176" cy="101" r="5" fill="#fde68a" />
+            <circle cx="222" cy="102" r="5" fill="#34d399" /><circle cx="242" cy="66" r="5" fill="#fb923c" />
+          </svg>
+        </div>
+        <div class="game-card__body">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.42rem]">Ô Ăn Quan</h2>
+            <span class="rounded-full bg-orange-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-orange-300 ring-1 ring-orange-400/35">MỚI · AI / 2P</span>
+          </div>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+            Trò chơi dân gian Việt Nam kinh điển: rải quân từng ô, ăn liên tiếp, rải lại khi hết dân, đấu AI 3 mức hoặc 2 người trên cùng máy.
+          </p>
+          <div class="game-stats-row mt-4">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Điểm cao nhất</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="oanquan">Chưa có</span>
+            </div>
+            <div class="border-l border-slate-700/60 pl-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Trận đã thắng</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-orange-300" data-wins-for="oanquan">0</span>
+            </div>
+          </div>
+          <a href="games/oanquan/index.html" class="btn-play mt-4" data-play-link="oanquan">
+            <span>Chơi ngay</span>
+            <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- CARD 6: Cờ Tỷ Phú -->
+      <article class="game-card reveal-up delay-3" data-game-id="typhu" data-category="board" style="--card-accent: #34d399; --card-accent-rgb: 52, 211, 153;">
+        <div class="game-card__art">
+          <div class="game-card__badge-float">
+            <span class="game-chip">Board Game</span>
+            <span class="difficulty-pill">
+              2–4 Người
+              <span class="difficulty-meter" aria-hidden="true">
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot"></span>
+              </span>
+            </span>
+          </div>
+          <svg class="game-card__art-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+            <circle cx="180" cy="82" r="68" fill="rgba(52,211,153,0.18)" />
+            <g transform="translate(106 32) rotate(-10)">
+              <rect width="58" height="58" rx="14" fill="#f8fafc" stroke="#34d399" stroke-width="2" />
+              <circle cx="18" cy="18" r="5" fill="#0f172a" /><circle cx="40" cy="40" r="5" fill="#0f172a" /><circle cx="29" cy="29" r="5" fill="#0f172a" />
+            </g>
+            <g transform="translate(192 54) rotate(12)">
+              <rect width="58" height="58" rx="14" fill="#fde68a" stroke="#fbbf24" stroke-width="2" />
+              <circle cx="18" cy="18" r="5" fill="#0f172a" /><circle cx="40" cy="18" r="5" fill="#0f172a" />
+              <circle cx="18" cy="40" r="5" fill="#0f172a" /><circle cx="40" cy="40" r="5" fill="#0f172a" />
+            </g>
+            <path d="M132 126L156 98L180 126V138H132V126Z" fill="#10b981" stroke="#a7f3d0" stroke-width="1.8" />
+            <rect x="200" y="102" width="44" height="36" rx="6" fill="#059669" stroke="#fde68a" stroke-width="1.8" />
+          </svg>
+        </div>
+        <div class="game-card__body">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.42rem]">Cờ Tỷ Phú</h2>
+            <span class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-400/35">MỚI · 2–4P</span>
+          </div>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+            Đại Gia Phố Việt 24 ô danh lam: mua đất Hà Nội, Đà Nẵng, TP.HCM, Phú Quốc, xây nhà/khách sạn, thẻ Cơ Hội/Khí Vận &amp; Quỹ Bãi Đỗ.
+          </p>
+          <div class="game-stats-row mt-4">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Tài sản cao nhất</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="typhu">Chưa có</span>
+            </div>
+            <div class="border-l border-slate-700/60 pl-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Trận đã thắng</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-emerald-300" data-wins-for="typhu">0</span>
+            </div>
+          </div>
+          <a href="games/typhu/index.html" class="btn-play mt-4" data-play-link="typhu">
+            <span>Chơi ngay</span>
+            <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- CARD 7: Cờ Vua AI -->
+      <article class="game-card reveal-up delay-4" data-game-id="chess" data-category="strategy" style="--card-accent: #38bdf8; --card-accent-rgb: 56, 189, 248;">
+        <div class="game-card__art">
+          <div class="game-card__badge-float">
+            <span class="game-chip">Chiến thuật</span>
+            <span class="difficulty-pill">
+              Khó
+              <span class="difficulty-meter" aria-hidden="true">
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
+              </span>
+            </span>
+          </div>
+          <svg class="game-card__art-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+            <circle cx="180" cy="84" r="68" fill="rgba(56,189,248,0.18)" />
+            <g transform="translate(114 26)">
+              <rect x="0" y="0" width="33" height="33" rx="4" fill="#1e2d4a" /><rect x="33" y="0" width="33" height="33" rx="4" fill="#0d1527" />
+              <rect x="66" y="0" width="33" height="33" rx="4" fill="#1e2d4a" /><rect x="99" y="0" width="33" height="33" rx="4" fill="#0d1527" />
+              <rect x="0" y="33" width="33" height="33" rx="4" fill="#0d1527" /><rect x="33" y="33" width="33" height="33" rx="4" fill="#1e2d4a" />
+              <rect x="66" y="33" width="33" height="33" rx="4" fill="#0d1527" /><rect x="99" y="33" width="33" height="33" rx="4" fill="#1e2d4a" />
+              <rect x="0" y="66" width="33" height="33" rx="4" fill="#1e2d4a" /><rect x="33" y="66" width="33" height="33" rx="4" fill="#0d1527" />
+              <rect x="66" y="66" width="33" height="33" rx="4" fill="#1e2d4a" /><rect x="99" y="66" width="33" height="33" rx="4" fill="#0d1527" />
+              <text x="49" y="62" text-anchor="middle" fill="#e0f2fe" font-size="38">♔</text>
+              <text x="82" y="95" text-anchor="middle" fill="#f472b6" font-size="36">♞</text>
+            </g>
+          </svg>
+        </div>
+        <div class="game-card__body">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.42rem]">Cờ Vua AI</h2>
+            <span class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-sky-300 ring-1 ring-sky-400/35">MỚI · AI / 2P</span>
+          </div>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+            Bàn 8×8 chuẩn quốc tế: nhập thành, bắt tốt qua đường, phong cấp, cảnh báo chiếu tướng &amp; AI Alpha-Beta 3 cấp độ.
+          </p>
+          <div class="game-stats-row mt-4">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Điểm cao nhất</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="chess">Chưa có</span>
+            </div>
+            <div class="border-l border-slate-700/60 pl-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Trận đã thắng</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-sky-300" data-wins-for="chess">0</span>
+            </div>
+          </div>
+          <a href="games/chess/index.html" class="btn-play mt-4" data-play-link="chess">
+            <span>Chơi ngay</span>
+            <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- CARD 8: Dò Mìn Cyber -->
+      <article class="game-card reveal-up delay-5" data-game-id="minesweeper" data-category="logic" style="--card-accent: #f43f5e; --card-accent-rgb: 244, 63, 94;">
+        <div class="game-card__art">
+          <div class="game-card__badge-float">
+            <span class="game-chip">Logic</span>
+            <span class="difficulty-pill">
+              Tốc độ
+              <span class="difficulty-meter" aria-hidden="true">
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot is-filled"></span>
+                <span class="difficulty-dot is-filled"></span><span class="difficulty-dot"></span>
+              </span>
+            </span>
+          </div>
+          <svg class="game-card__art-svg" viewBox="0 0 360 160" fill="none" aria-hidden="true">
+            <circle cx="180" cy="84" r="68" fill="rgba(244,63,94,0.18)" />
+            <g transform="translate(112 30)">
+              <rect x="0" y="0" width="42" height="42" rx="8" fill="#1e293b" stroke="#475569" /><text x="21" y="29" text-anchor="middle" fill="#38bdf8" font-family="Space Grotesk" font-size="22" font-weight="700">1</text>
+              <rect x="46" y="0" width="42" height="42" rx="8" fill="#0b1220" stroke="#fb7185" /><text x="67" y="28" text-anchor="middle" font-size="22">🚩</text>
+              <rect x="92" y="0" width="42" height="42" rx="8" fill="#1e293b" stroke="#475569" /><text x="113" y="29" text-anchor="middle" fill="#34d399" font-family="Space Grotesk" font-size="22" font-weight="700">2</text>
+              <rect x="0" y="46" width="42" height="42" rx="8" fill="#0b1220" stroke="#334155" /><text x="21" y="75" text-anchor="middle" fill="#fb7185" font-family="Space Grotesk" font-size="22" font-weight="700">3</text>
+              <rect x="46" y="46" width="42" height="42" rx="8" fill="rgba(244,63,94,0.34)" stroke="#fda4af" /><text x="67" y="75" text-anchor="middle" font-size="22">💣</text>
+              <rect x="92" y="46" width="42" height="42" rx="8" fill="#0b1220" stroke="#334155" /><text x="113" y="75" text-anchor="middle" fill="#38bdf8" font-family="Space Grotesk" font-size="22" font-weight="700">1</text>
+            </g>
+          </svg>
+        </div>
+        <div class="game-card__body">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display text-xl font-bold tracking-tight text-white sm:text-[1.42rem]">Dò Mìn Cyber</h2>
+            <span class="rounded-full bg-rose-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-300 ring-1 ring-rose-400/35">MỚI · KỶ LỤC</span>
+          </div>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-400">
+            An toàn 3×3 ở click đầu, mở lan mượt mà, chording mở nhanh, nút cắm cờ tiện dụng cho điện thoại &amp; lưu kỷ lục thời gian nhanh nhất.
+          </p>
+          <div class="game-stats-row mt-4">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Thời gian nhanh nhất</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-slate-100" data-highscore-for="minesweeper">Chưa có</span>
+            </div>
+            <div class="border-l border-slate-700/60 pl-3">
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Trận đã thắng</span>
+              <span class="font-mono-num mt-0.5 block text-sm font-bold text-rose-300" data-wins-for="minesweeper">0</span>
+            </div>
+          </div>
+          <a href="games/minesweeper/index.html" class="btn-play mt-4" data-play-link="minesweeper">
+            <span>Chơi ngay</span>
+            <svg class="btn-play__arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path>
+            </svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- CARD 9: Nối Từ Tiếng Việt (Full-Width Featured Showcase) -->
       <article class="game-card reveal-up delay-5 md:col-span-2" data-game-id="noitu" data-category="strategy" style="--card-accent: #ec4899; --card-accent-rgb: 236, 72, 153;">
         <div class="grid grid-cols-1 md:grid-cols-12">
           <!-- Wide Illustrated Word-Bridge Banner -->
@@ -539,7 +756,7 @@
           <div class="game-card__body md:col-span-6 md:justify-center md:p-7">
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="font-display text-2xl font-bold tracking-tight text-white">Nối Từ Tiếng Việt</h2>
-              <span class="rounded-full bg-pink-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-pink-300 ring-1 ring-pink-400/35">756+ từ điển</span>
+              <span class="rounded-full bg-pink-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-pink-300 ring-1 ring-pink-400/35">2.840+ từ điển</span>
             </div>
             <p class="mt-2.5 text-sm leading-relaxed text-slate-300/85">
               Đấu phản xạ nối từ ghép 2 tiếng cực cuốn với AI hoặc mở phòng Online 2–6 người xoay vòng, thanh đếm ngược 15s kịch tính, Combo tốc độ nổ hạt &amp; dễ dàng nâng cấp lên 30.000 từ.
@@ -616,7 +833,7 @@
       function formatScore(value, gameId) {
         var num = Number(value) || 0;
         if (num <= 0) return 'Chưa có';
-        if (gameId === 'memory') {
+        if (gameId === 'memory' || gameId === 'minesweeper') {
           var totalSec = Math.floor(num);
           return String(Math.floor(totalSec / 60)).padStart(2, '0') + ':' + String(totalSec % 60).padStart(2, '0');
         }

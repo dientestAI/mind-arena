@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="Cờ Tỷ Phú — Đại Gia Phố Việt: mua đất 24 ô danh lam Việt Nam, xây nhà/khách sạn, rút thẻ Cơ Hội/Khí Vận, đấu AI hoặc 2 người tại MIND ARENA." />
+  <title>Cờ Tỷ Phú — MIND ARENA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../../shared/theme.css" />
+  <link rel="stylesheet" href="../../shared/online-ui.css" />
+  <link rel="stylesheet" href="typhu.css" />
+</head>
+<body class="text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-white">
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--purple"></div>
+    <div class="ambient-orb ambient-orb--cyan"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div
+    id="mind-arena-header"
+    data-game-id="typhu"
+    data-game-title="Cờ Tỷ Phú"
+    data-game-accent="#34d399"
+    data-home-path="../../index.html"
+  ></div>
+
+  <main class="tp-main relative z-10">
+    <!-- Setup Overlay (quick game configuration) -->
+    <section id="tp-setup" class="tp-setup glass-panel">
+      <span class="tp-setup-badge">ĐẠI GIA PHỐ VIỆT · 24 Ô</span>
+      <h2 class="font-display mt-2 text-2xl font-bold text-white sm:text-3xl">Thiết lập bàn Cờ Tỷ Phú</h2>
+      <p class="mt-1 text-sm text-slate-400">Mua đất Hà Nội, Đà Nẵng, Hội An, TP.HCM, Phú Quốc — xây khách sạn thu tiền thuê!</p>
+
+      <div class="tp-setup-grid mt-5">
+        <div>
+          <label class="tp-label">Đội hình người chơi</label>
+          <div class="tp-opt-group" id="tp-lineup-group">
+            <button type="button" class="tp-opt" data-lineup="1v1">Bạn + 1 AI</button>
+            <button type="button" class="tp-opt is-active" data-lineup="1v2">Bạn + 2 AI</button>
+            <button type="button" class="tp-opt" data-lineup="1v3">Bạn + 3 AI</button>
+            <button type="button" class="tp-opt" data-lineup="2v1">2 Người + 1 AI</button>
+          </div>
+        </div>
+        <div>
+          <label class="tp-label">Chế độ kết thúc</label>
+          <div class="tp-opt-group" id="tp-round-group">
+            <button type="button" class="tp-opt is-active" data-rounds="15">Nhanh (15 vòng)</button>
+            <button type="button" class="tp-opt" data-rounds="25">Chuẩn (25 vòng)</button>
+            <button type="button" class="tp-opt" data-rounds="0">Vô tận (phá sản)</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="tp-start-btn" type="button" class="tp-btn tp-btn--primary mt-6" style="width:100%;height:46px;font-size:0.95rem;">
+        🎲 Bắt đầu ván đấu
+      </button>
+    </section>
+
+    <!-- Main Game Arena -->
+    <div id="tp-arena" class="tp-arena" hidden>
+      <!-- Left: 7x7 Square Board -->
+      <section class="tp-board-wrap">
+        <div id="tp-board" class="tp-board" aria-label="Bàn Cờ Tỷ Phú 24 ô">
+          <!-- Center Hub -->
+          <div class="tp-center">
+            <div class="tp-center-top">
+              <span id="tp-round-chip" class="tp-chip">Vòng 1 / 15</span>
+              <span id="tp-jackpot-chip" class="tp-chip tp-chip--gold">🏦 Quỹ: 0k</span>
+            </div>
+
+            <div id="tp-turn-banner" class="tp-turn-banner">
+              <span id="tp-turn-dot" class="tp-turn-dot"></span>
+              <strong id="tp-turn-name">Lượt của Bạn</strong>
+            </div>
+
+            <div class="tp-dice-row" aria-label="Xúc xắc">
+              <div id="tp-die-1" class="tp-die">⚀</div>
+              <div id="tp-die-2" class="tp-die">⚀</div>
+            </div>
+
+            <div class="tp-actions">
+              <button id="tp-roll-btn" type="button" class="tp-btn tp-btn--primary">🎲 Tung xúc xắc</button>
+              <button id="tp-bail-btn" type="button" class="tp-btn tp-btn--warn" hidden>🔓 Bảo lãnh 50k</button>
+              <button id="tp-end-btn" type="button" class="tp-btn" hidden>Kết thúc lượt →</button>
+            </div>
+
+            <!-- Active prompt / property action card -->
+            <div id="tp-prompt" class="tp-prompt" hidden>
+              <strong id="tp-prompt-title">Mua đất?</strong>
+              <p id="tp-prompt-desc">Chi tiết ô</p>
+              <div id="tp-prompt-btns" class="tp-prompt-btns"></div>
+            </div>
+
+            <!-- Compact Event Log -->
+            <div id="tp-log" class="tp-log" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Players & Controls -->
+      <aside class="tp-sidebar">
+        <div class="tp-panel glass-panel">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h2 class="tp-panel-title">Bảng Đại Gia</h2>
+            <button id="tp-new-btn" type="button" class="tp-mini-btn">Ván mới</button>
+          </div>
+          <div id="tp-players" class="tp-players"></div>
+        </div>
+
+        <div class="tp-panel glass-panel">
+          <h2 class="tp-panel-title mb-2">Mẹo chơi nhanh</h2>
+          <p class="text-xs leading-relaxed text-slate-400">
+            • Nhấn vào <strong class="text-emerald-300">bất kỳ ô đất nào</strong> trên bàn để xem giá thuê hoặc <strong class="text-amber-300">nâng cấp Nhà / Khách sạn</strong> khi tới lượt bạn.<br />
+            • Gom đủ màu nhóm sẽ <strong>nhân đôi tiền thuê gốc</strong>. Tung ra đôi được đi tiếp (3 lần liên tiếp vào Tù!).
+          </p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Result Modal -->
+  <div id="tp-overlay" class="tp-overlay" hidden role="dialog" aria-modal="true">
+    <div class="tp-modal">
+      <span class="tp-modal-badge">KẾT THÚC VÁN ĐẤU</span>
+      <h2 id="tp-winner-title" class="font-display mt-3 text-2xl font-bold text-white">Nhà Vô Địch!</h2>
+      <p id="tp-winner-sub" class="mt-1 text-sm text-slate-400">Tổng tài sản = Tiền mặt + Giá trị đất &amp; nhà.</p>
+      <div id="tp-ranking" class="tp-ranking"></div>
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button id="tp-modal-close" type="button" class="tp-btn" style="height:44px;border-radius:13px;">Xem bàn cờ</button>
+        <button id="tp-modal-restart" type="button" class="tp-btn tp-btn--primary" style="height:44px;border-radius:13px;">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/firebase-config.js"></script>
+  <script src="../../shared/online.js"></script>
+  <script src="../../shared/header.js"></script>
+  <script src="../../shared/fx.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

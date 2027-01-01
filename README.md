@@ -1,6 +1,6 @@
 # MIND ARENA — Cổng Game Đấu Trí
 
-Cổng web tổng hợp 5 trò chơi đấu trí chạy trực tiếp trên trình duyệt bằng **HTML5**, **Tailwind CSS (CDN)** và **Vanilla JavaScript** — không cần build tool phức tạp, giao diện **Premium Dark Glassmorphism** tối ưu cho cả PC và điện thoại.
+Cổng web tổng hợp **9 trò chơi đấu trí & dân gian** chạy trực tiếp trên trình duyệt bằng **HTML5**, **Tailwind CSS (CDN)**, **Three.js 3D WebGL** và **Vanilla JavaScript** — không cần build tool phức tạp, giao diện **Premium Dark Glassmorphism** tối ưu cho cả PC và điện thoại.
 
 🌐 **Chơi trực tuyến (GitHub Pages):** [https://dientestai.github.io/mind-arena/](https://dientestai.github.io/mind-arena/)
 
@@ -12,7 +12,11 @@ Cổng web tổng hợp 5 trò chơi đấu trí chạy trực tiếp trên trì
 | **2048 Neon** | Logic | Trượt mượt bằng ID từng ô, phím mũi tên/WASD/vuốt cảm ứng/D-pad, Undo 5 bước, tự lưu ván đang chơi, chế độ Vô tận sau mốc 2048 | `games/2048/` |
 | **Lật Thẻ 3D** | Trí nhớ | Hiệu ứng lật thẻ 3D (`perspective` & `rotateY`), 12 biểu tượng SVG phát sáng, 3 mức (`4×3`, `4×4`, `6×4`), đếm lượt/giờ, rung lật sai, combo & kỷ lục thời gian nhanh nhất | `games/memory/` |
 | **Sudoku Zen** | Logic | Thuật toán sinh đề bitmask + MRV **duy nhất 1 nghiệm** (Dễ / Trung bình / Khó), highlight hàng/cột/khối/số trùng, ghi chú (Notes), gợi ý (3 lần), giới hạn 5 lỗi & bàn phím số trực tiếp | `games/sudoku/` |
-| **Nối Từ Tiếng Việt** | Chiến thuật | Đấu AI với từ điển 756 từ ghép 2 tiếng liên kết cao (`dictionary.js` tách riêng ES Module), dòng chảy từ kính mờ, đếm ngược 15s, Combo tốc độ + particle, Gợi ý/Đổi từ/Đầu hàng | `games/noitu/` |
+| **Nối Từ Tiếng Việt** | Chiến thuật | Đấu AI với từ điển **2.840+ từ ghép 2 tiếng** liên kết cao (`dictionary.js` tách riêng ES Module), dòng chảy từ kính mờ, đếm ngược 15s, Combo tốc độ + particle, Gợi ý/Đổi từ/Đầu hàng | `games/noitu/` |
+| **Ô Ăn Quan** | Dân gian | Bàn 12 ô gỗ sơn mài, rải quân từng bước, ăn liên tiếp, rải lại khi hết dân, AI 3 mức (Dễ / Vừa / Khó 2-ply) & 2 người chơi | `games/oanquan/` |
+| **Cờ Tỷ Phú** | Board Game | Đại Gia Phố Việt 24 ô danh lam VN, 2–4 người (Người & AI), tung đôi đi tiếp, Tù, Cơ Hội/Khí Vận, xây nhà/khách sạn, Quỹ Bãi Đỗ | `games/typhu/` |
+| **Cờ Vua AI** | Chiến thuật | Bàn 8×8 chuẩn quốc tế: nhập thành, bắt tốt qua đường, phong cấp, cảnh báo chiếu tướng, Undo, Xoay bàn & AI Alpha-Beta 3 mức | `games/chess/` |
+| **Dò Mìn Cyber** | Logic | An toàn 3×3 nước đầu, mở lan flood-fill, chording mở nhanh, nút cắm cờ mobile & lưu kỷ lục thời gian nhanh nhất | `games/minesweeper/` |
 
 ## Chế độ Chơi Online & Bảng Xếp Hạng Toàn Server
 

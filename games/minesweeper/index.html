@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="Dò Mìn Cyber: mở ô lan tỏa mượt, không bao giờ trúng mìn nước đầu, chế độ cắm cờ tiện lợi cho cả PC và điện thoại tại MIND ARENA." />
+  <title>Dò Mìn Cyber — MIND ARENA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../../shared/theme.css" />
+  <link rel="stylesheet" href="../../shared/online-ui.css" />
+  <link rel="stylesheet" href="minesweeper.css" />
+</head>
+<body class="text-slate-100 antialiased selection:bg-rose-500/30 selection:text-white">
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--purple"></div>
+    <div class="ambient-orb ambient-orb--cyan"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div
+    id="mind-arena-header"
+    data-game-id="minesweeper"
+    data-game-title="Dò Mìn Cyber"
+    data-game-accent="#f43f5e"
+    data-score-format="time"
+    data-home-path="../../index.html"
+  ></div>
+
+  <main class="ms-main relative z-10">
+    <!-- Top HUD -->
+    <section class="ms-hud glass-panel">
+      <div class="ms-counters">
+        <div class="ms-counter">
+          <span class="ms-counter__label">Còn lại</span>
+          <strong id="ms-mines-left" class="ms-counter__val text-rose-300">10</strong>
+        </div>
+        <div class="ms-counter">
+          <span class="ms-counter__label">Thời gian</span>
+          <strong id="ms-timer" class="ms-counter__val text-cyan-300">00:00</strong>
+        </div>
+      </div>
+
+      <div class="ms-seg" role="group" aria-label="Chọn độ khó">
+        <button type="button" class="ms-seg-btn is-active" data-diff="easy">9×9</button>
+        <button type="button" class="ms-seg-btn" data-diff="medium">12×12</button>
+        <button type="button" class="ms-seg-btn" data-diff="hard">16×16</button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="ms-flag-mode" type="button" class="ms-btn" aria-pressed="false" title="Chuyển chế độ Mở / Cắm cờ">
+          ⛏️ <span>Mở ô</span>
+        </button>
+        <button id="ms-reset" type="button" class="ms-btn ms-btn--primary">↻ Ván mới</button>
+      </div>
+    </section>
+
+    <!-- Board -->
+    <section id="ms-board-shell" class="ms-board-shell">
+      <div id="ms-grid" class="ms-grid" role="grid" aria-label="Lưới Dò Mìn"></div>
+    </section>
+
+    <p class="text-center text-xs text-slate-400 max-w-lg">
+      Click trái mở ô · <strong class="text-slate-200">Click phải</strong> (hoặc bật chế độ <strong class="text-rose-300">🚩 Cắm cờ</strong>) để đánh dấu mìn · Chạm vào số đã đủ cờ để mở nhanh các ô kề.
+    </p>
+  </main>
+
+  <div id="ms-overlay" class="ms-overlay" hidden role="dialog" aria-modal="true">
+    <div class="ms-modal">
+      <span id="ms-modal-badge" class="ms-modal-badge">HOÀN THÀNH</span>
+      <h2 id="ms-modal-title" class="font-display mt-3 text-2xl font-bold text-white">Gỡ sạch bãi mìn!</h2>
+      <p id="ms-modal-sub" class="mt-1.5 text-sm text-slate-400">Thời gian: <strong id="ms-modal-time" class="text-cyan-300">00:00</strong></p>
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button id="ms-modal-close" type="button" class="ms-btn" style="height:44px;border-radius:13px;">Xem bàn cờ</button>
+        <button id="ms-modal-new" type="button" class="ms-btn ms-btn--primary" style="height:44px;border-radius:13px;">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/firebase-config.js"></script>
+  <script src="../../shared/online.js"></script>
+  <script src="../../shared/header.js"></script>
+  <script src="../../shared/fx.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

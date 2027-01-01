@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="Ô Ăn Quan dân gian Việt Nam phiên bản hiện đại: rải quân mượt mà, ăn liên tiếp, AI 3 mức và chế độ 2 người chơi tại MIND ARENA." />
+  <title>Ô Ăn Quan — MIND ARENA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../../shared/theme.css" />
+  <link rel="stylesheet" href="../../shared/online-ui.css" />
+  <link rel="stylesheet" href="oanquan.css" />
+</head>
+<body class="text-slate-100 antialiased selection:bg-orange-500/30 selection:text-white">
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--purple"></div>
+    <div class="ambient-orb ambient-orb--cyan"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div
+    id="mind-arena-header"
+    data-game-id="oanquan"
+    data-game-title="Ô Ăn Quan"
+    data-game-accent="#fb923c"
+    data-home-path="../../index.html"
+  ></div>
+
+  <main class="oaq-main relative z-10">
+    <!-- Controls Strip -->
+    <section class="oaq-toolbar glass-panel" aria-label="Chế độ chơi và điều khiển">
+      <div class="oaq-seg" role="group" aria-label="Chọn chế độ">
+        <button id="oaq-mode-ai" type="button" class="oaq-seg-btn is-active" aria-pressed="true">Đấu AI</button>
+        <button id="oaq-mode-pvp" type="button" class="oaq-seg-btn" aria-pressed="false">2 Người</button>
+      </div>
+
+      <div id="oaq-diff-wrap" class="oaq-seg" role="group" aria-label="Chọn độ khó AI">
+        <button type="button" class="oaq-seg-btn" data-diff="easy">Dễ</button>
+        <button type="button" class="oaq-seg-btn is-active" data-diff="medium">Vừa</button>
+        <button type="button" class="oaq-seg-btn" data-diff="hard">Khó</button>
+      </div>
+
+      <div class="oaq-toolbar-actions">
+        <button id="oaq-undo" type="button" class="oaq-btn" disabled>↩ Hoàn tác</button>
+        <button id="oaq-reset" type="button" class="oaq-btn oaq-btn--primary">↻ Chơi lại</button>
+      </div>
+    </section>
+
+    <!-- Scoreboards -->
+    <section class="oaq-score-bar" aria-label="Bảng điểm">
+      <div id="oaq-card-p2" class="oaq-player-card">
+        <span class="oaq-player-dot oaq-player-dot--p2"></span>
+        <div class="oaq-player-info">
+          <span id="oaq-p2-name" class="oaq-player-name">AI (Vừa)</span>
+          <span id="oaq-p2-meta" class="oaq-player-meta">Quan: 0 · Dân: 0</span>
+        </div>
+        <strong id="oaq-p2-score" class="oaq-player-score">0</strong>
+      </div>
+
+      <div id="oaq-turn-pill" class="oaq-turn-pill">
+        <span id="oaq-turn-text">Lượt của bạn</span>
+        <span id="oaq-status-sub" class="oaq-status-sub">Chọn 1 ô hàng dưới</span>
+      </div>
+
+      <div id="oaq-card-p1" class="oaq-player-card is-active">
+        <span class="oaq-player-dot oaq-player-dot--p1"></span>
+        <div class="oaq-player-info">
+          <span id="oaq-p1-name" class="oaq-player-name">Bạn (Dưới)</span>
+          <span id="oaq-p1-meta" class="oaq-player-meta">Quan: 0 · Dân: 0</span>
+        </div>
+        <strong id="oaq-p1-score" class="oaq-player-score">0</strong>
+      </div>
+    </section>
+
+    <!-- Game Board -->
+    <section class="oaq-board-wrap">
+      <div id="oaq-board" class="oaq-board" aria-label="Bàn cờ Ô Ăn Quan 12 ô">
+        <!-- Left Quan (index 0) -->
+        <div class="oaq-quan oaq-quan--left" data-pit="0" aria-label="Ô Quan trái">
+          <div class="oaq-pit-stones" id="pit-stones-0"></div>
+          <span class="oaq-pit-badge" id="pit-badge-0">1Q</span>
+        </div>
+
+        <!-- Middle 2x5 Dan Grid -->
+        <div class="oaq-mid">
+          <!-- Top Row: P2 / AI (indices 1, 2, 3, 4, 5 left to right) -->
+          <div class="oaq-row oaq-row--top">
+            <button type="button" class="oaq-pit" data-pit="1" aria-label="Ô trên 1"><div class="oaq-pit-stones" id="pit-stones-1"></div><span class="oaq-pit-badge" id="pit-badge-1">5</span></button>
+            <button type="button" class="oaq-pit" data-pit="2" aria-label="Ô trên 2"><div class="oaq-pit-stones" id="pit-stones-2"></div><span class="oaq-pit-badge" id="pit-badge-2">5</span></button>
+            <button type="button" class="oaq-pit" data-pit="3" aria-label="Ô trên 3"><div class="oaq-pit-stones" id="pit-stones-3"></div><span class="oaq-pit-badge" id="pit-badge-3">5</span></button>
+            <button type="button" class="oaq-pit" data-pit="4" aria-label="Ô trên 4"><div class="oaq-pit-stones" id="pit-stones-4"></div><span class="oaq-pit-badge" id="pit-badge-4">5</span></button>
+            <button type="button" class="oaq-pit" data-pit="5" aria-label="Ô trên 5"><div class="oaq-pit-stones" id="pit-stones-5"></div><span class="oaq-pit-badge" id="pit-badge-5">5</span></button>
+          </div>
+
+          <!-- Bottom Row: P1 / You (indices 11, 10, 9, 8, 7 left to right) -->
+          <div class="oaq-row oaq-row--bottom">
+            <button type="button" class="oaq-pit" data-pit="11" aria-label="Ô dưới 1"><div class="oaq-pit-stones" id="pit-stones-11"></div><span class="oaq-pit-badge" id="pit-badge-11">5</span></button>
+            <button type="button" class="oaq-pit" data-pit="10" aria-label="Ô dưới 2"><div class="oaq-pit-stones" id="pit-stones-10"></div><span class="oaq-pit-badge" id="pit-badge-10">5</span></button>
+            <button type="button" class="oaq-pit" data-pit="9" aria-label="Ô dưới 3"><div class="oaq-pit-stones" id="pit-stones-9"></div><span class="oaq-pit-badge" id="pit-badge-9">5</span></button>
+            <button type="button" class="oaq-pit" data-pit="8" aria-label="Ô dưới 4"><div class="oaq-pit-stones" id="pit-stones-8"></div><span class="oaq-pit-badge" id="pit-badge-8">5</span></button>
+            <button type="button" class="oaq-pit" data-pit="7" aria-label="Ô dưới 5"><div class="oaq-pit-stones" id="pit-stones-7"></div><span class="oaq-pit-badge" id="pit-badge-7">5</span></button>
+          </div>
+        </div>
+
+        <!-- Right Quan (index 6) -->
+        <div class="oaq-quan oaq-quan--right" data-pit="6" aria-label="Ô Quan phải">
+          <div class="oaq-pit-stones" id="pit-stones-6"></div>
+          <span class="oaq-pit-badge" id="pit-badge-6">1Q</span>
+        </div>
+
+        <!-- Direction Picker Overlay (anchored dynamically near selected pit) -->
+        <div id="oaq-dir-picker" class="oaq-dir-picker" hidden>
+          <button id="oaq-go-left" type="button" class="oaq-dir-btn">← Trái</button>
+          <button id="oaq-go-right" type="button" class="oaq-dir-btn">Phải →</button>
+        </div>
+
+        <!-- Floating score popups layer -->
+        <div id="oaq-fx-layer" class="oaq-fx-layer" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Quick Rules & Last Event -->
+    <section class="oaq-info-strip glass-panel">
+      <div class="oaq-event-line">
+        <span class="oaq-event-dot"></span>
+        <span id="oaq-log">Sẵn sàng! Chạm 1 ô có quân ở hàng của bạn rồi chọn rải sang Trái ← hoặc Phải →.</span>
+      </div>
+      <p class="oaq-rules-hint">
+        <strong>Luật nhanh:</strong> Mỗi Quan = <strong>10 điểm</strong>, Dân = <strong>1 điểm</strong>. Rải hết gặp ô trống sẽ <strong>ăn ô kế sau</strong> (ăn liên tiếp nếu ô sau nữa cũng trống!). Hết cả 2 ô Quan sẽ kết thúc ván; bên nào hết dân tự vay 5 quân để rải lại.
+      </p>
+    </section>
+  </main>
+
+  <!-- Result Modal -->
+  <div id="oaq-overlay" class="oaq-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="oaq-modal-title">
+    <div id="oaq-modal" class="oaq-modal">
+      <span id="oaq-modal-badge" class="oaq-modal__badge">KẾT THÚC</span>
+      <h2 id="oaq-modal-title" class="font-display mt-3 text-2xl font-bold text-white">Chiến thắng!</h2>
+      <p id="oaq-modal-sub" class="mt-1.5 text-sm text-slate-400">Tất cả Quan đã được thu hết.</p>
+      <div class="oaq-modal__stats">
+        <div><span id="oaq-m-p1-label">Bạn</span><strong id="oaq-m-p1-score" class="text-orange-300">0</strong></div>
+        <div><span id="oaq-m-p2-label">AI</span><strong id="oaq-m-p2-score" class="text-sky-300">0</strong></div>
+        <div><span>Thắng</span><strong id="oaq-m-wins" class="text-emerald-300">0</strong></div>
+      </div>
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button id="oaq-modal-close" type="button" class="oaq-btn" style="height:44px;border-radius:13px;">Xem bàn cờ</button>
+        <button id="oaq-modal-replay" type="button" class="oaq-btn oaq-btn--primary" style="height:44px;border-radius:13px;">Chơi ván mới</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/firebase-config.js"></script>
+  <script src="../../shared/online.js"></script>
+  <script src="../../shared/header.js"></script>
+  <script src="../../shared/fx.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
