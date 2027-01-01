@@ -11,7 +11,7 @@ Cổng web tổng hợp 5 trò chơi đấu trí chạy trực tiếp trên trì
 | **Cờ Caro AI** | Chiến thuật | Bàn cờ 15×15 kính mờ, AI 3 mức (Dễ / Trung bình / Khó biết chặn nước 3, 4 & thế đôi), chế độ 2 người chơi, Undo, đếm giờ 30s/lượt, tia sáng nối 5 quân & confetti | `games/caro/` |
 | **2048 Neon** | Logic | Trượt mượt bằng ID từng ô, phím mũi tên/WASD/vuốt cảm ứng/D-pad, Undo 5 bước, tự lưu ván đang chơi, chế độ Vô tận sau mốc 2048 | `games/2048/` |
 | **Lật Thẻ 3D** | Trí nhớ | Hiệu ứng lật thẻ 3D (`perspective` & `rotateY`), 12 biểu tượng SVG phát sáng, 3 mức (`4×3`, `4×4`, `6×4`), đếm lượt/giờ, rung lật sai, combo & kỷ lục thời gian nhanh nhất | `games/memory/` |
-| **Sudoku Zen** | Logic | Thuật toán sinh đề bitmask + MRV **duy nhất 1 nghiệm** (Dễ / Trung bình / Khó), highlight hàng/cột/khối/số trùng, ghi chú (Notes), gợi ý (3 lần), giới hạn 3 lỗi & bàn phím số trực tiếp | `games/sudoku/` |
+| **Sudoku Zen** | Logic | Thuật toán sinh đề bitmask + MRV **duy nhất 1 nghiệm** (Dễ / Trung bình / Khó), highlight hàng/cột/khối/số trùng, ghi chú (Notes), gợi ý (3 lần), giới hạn 5 lỗi & bàn phím số trực tiếp | `games/sudoku/` |
 | **Nối Từ Tiếng Việt** | Chiến thuật | Đấu AI với từ điển 756 từ ghép 2 tiếng liên kết cao (`dictionary.js` tách riêng ES Module), dòng chảy từ kính mờ, đếm ngược 15s, Combo tốc độ + particle, Gợi ý/Đổi từ/Đầu hàng | `games/noitu/` |
 
 ## Chế độ Chơi Online & Bảng Xếp Hạng Toàn Server

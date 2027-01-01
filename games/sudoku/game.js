@@ -2,7 +2,7 @@
  * MIND ARENA — Sudoku Zen 9x9 Controller
  * - Dùng window.SudokuGenerator để sinh đề duy nhất 1 nghiệm (Dễ / Trung bình / Khó)
  * - Highlight hàng, cột, khối 3x3 và toàn bộ ô cùng con số khi chọn ô
- * - Chế độ Ghi chú (Notes/Pencil), Gợi ý (tối đa 3 lần), Kiểm tra lỗi thời gian thực (tối đa 3 lỗi)
+ * - Chế độ Ghi chú (Notes/Pencil), Gợi ý (tối đa 3 lần), Kiểm tra lỗi thời gian thực (tối đa 5 lỗi)
  * - Bàn phím số trực tiếp trên màn hình + phím tắt (1-9, Arrow, Backspace, N, H, Ctrl+Z)
  * - Lưu điểm cao & số trận thắng vào MindArenaStorage + kỷ lục theo từng mức độ
  */
@@ -11,7 +11,7 @@
 
   var GAME_ID = 'sudoku';
   var LOCAL_BEST_KEY = 'mind_arena_sudoku_best_v1';
-  var MAX_MISTAKES = 3;
+  var MAX_MISTAKES = 5;
   var MAX_HINTS = 3;
 
   var SCORE_RULES = {
@@ -714,7 +714,7 @@
         finishGame(true);
       }
     } else {
-      // Sai -> kiểm tra thời gian thực, tối đa 3 lỗi
+      // Sai -> kiểm tra thời gian thực, tối đa 5 lỗi
       state.board[r][c] = digit;
       state.cellType[r][c] = 'error';
       state.notes[r][c] = 0;
@@ -917,7 +917,7 @@
       elModalSub.textContent = 'Bạn đã giải trọn vẹn bảng Sudoku mức ' + rule.label + '.';
     } else {
       elModalBadge.textContent = 'HẾT LƯỢT LỖI';
-      elModalTitle.textContent = 'Quá 3 lỗi rồi!';
+      elModalTitle.textContent = 'Quá ' + MAX_MISTAKES + ' lỗi rồi!';
       elModalSub.textContent = 'Đừng nản chí — hãy thử một đề Sudoku mới ngay nhé.';
     }
 
@@ -1068,7 +1068,7 @@
         '</span>' +
         '<div class="ma-room-player__info">' +
           '<span class="ma-room-player__name">' + Online.escapeHtml(p.name || 'Player') + (uid === myUid ? ' (Bạn)' : '') + '</span>' +
-          '<span class="ma-room-player__meta">' + (Number(p.progress) || 0) + '% · Lỗi ' + (Number(p.mistakes) || 0) + '/3</span>' +
+          '<span class="ma-room-player__meta">' + (Number(p.progress) || 0) + '% · Lỗi ' + (Number(p.mistakes) || 0) + '/' + MAX_MISTAKES + '</span>' +
         '</div>';
       elRoomPlayers.appendChild(card);
     });
