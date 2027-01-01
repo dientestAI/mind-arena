@@ -14,22 +14,43 @@ Cổng web tổng hợp 5 trò chơi đấu trí chạy trực tiếp trên trì
 | **Sudoku Zen** | Logic | Thuật toán sinh đề bitmask + MRV **duy nhất 1 nghiệm** (Dễ / Trung bình / Khó), highlight hàng/cột/khối/số trùng, ghi chú (Notes), gợi ý (3 lần), giới hạn 3 lỗi & bàn phím số trực tiếp | `games/sudoku/` |
 | **Nối Từ Tiếng Việt** | Chiến thuật | Đấu AI với từ điển 756 từ ghép 2 tiếng liên kết cao (`dictionary.js` tách riêng ES Module), dòng chảy từ kính mờ, đếm ngược 15s, Combo tốc độ + particle, Gợi ý/Đổi từ/Đầu hàng | `games/noitu/` |
 
+## Chế độ Chơi Online & Bảng Xếp Hạng Toàn Server
+
+MIND ARENA tích hợp sẵn **Firebase Realtime Database** (gói miễn phí Spark, chạy trực tiếp trên GitHub Pages):
+
+- **Tài khoản / Biệt danh cố định** + màu Avatar (Anonymous Auth mặc định, tùy chọn liên kết **Google Sign-In**).
+- **Sảnh Online & Bảng Xếp Hạng Top 20**: [`online.html`](online.html) (mã phòng 6 ký tự, link mời `?room=XXXXXX`, danh sách phòng công khai).
+- **Hỗ trợ Online cả 5 game**:
+  - **Cờ Caro 15×15**: Đấu 1v1 thời gian thực, đồng bộ timer 30s.
+  - **Nối Từ Tiếng Việt**: Phòng 2–6 người xoay vòng, loại dần khi hết giờ/hết từ.
+  - **Lật Thẻ 3D**: Đua cùng 1 bộ bài (`seed` chung).
+  - **Sudoku Zen**: Đua cùng 1 đề duy nhất 1 nghiệm.
+  - **2048 Neon**: Đua điểm trực tiếp theo thời gian thực.
+
+👉 Xem hướng dẫn 5 phút dán `firebaseConfig` tại **[FIREBASE_SETUP.md](FIREBASE_SETUP.md)**.
+
 ## Kiến trúc dự án
 
 ```text
 mind-arena/
 ├── index.html                  # Trang chủ cổng game, lọc thể loại & thống kê
+├── online.html                 # Sảnh Phòng Online & Bảng Xếp Hạng Top 20
+├── database.rules.json         # Security Rules cho Firebase Realtime Database
+├── FIREBASE_SETUP.md           # Hướng dẫn cấu hình Firebase 5 bước
 ├── shared/
 │   ├── theme.css               # Design System Dark Mode, ambient gradient & glassmorphism
+│   ├── online-ui.css           # Giao diện hồ sơ, sảnh phòng, thanh đối thủ & bảng xếp hạng
+│   ├── firebase-config.js      # Nơi dán cấu hình Firebase Web App
+│   ├── online.js               # Module Online, tài khoản, phòng & BXH toàn server
 │   ├── audio.js                # Bộ tổng hợp âm thanh Web Audio API (không dùng MP3 ngoài)
 │   ├── storage.js              # Lưu điểm cao, kỷ lục, số ván thắng & cài đặt bằng localStorage
 │   └── header.js               # Thanh điều hướng tự động cho các trang con
 └── games/
-    ├── caro/                   # Cờ Caro AI 15x15 (index.html, caro.css, ai.js, game.js)
-    ├── 2048/                   # 2048 Neon (index.html, neon2048.css, game.js)
-    ├── memory/                 # Lật Thẻ 3D (index.html, memory.css, game.js)
-    ├── sudoku/                 # Sudoku Zen 9x9 (index.html, sudoku.css, generator.js, game.js)
-    └── noitu/                  # Nối Từ Tiếng Việt (index.html, noitu.js, dictionary.js)
+    ├── caro/                   # Cờ Caro AI 15x15 (Online 1v1 + AI + 2P)
+    ├── 2048/                   # 2048 Neon (Online Score Battle + Solo)
+    ├── memory/                 # Lật Thẻ 3D (Online Seeded Race + Solo)
+    ├── sudoku/                 # Sudoku Zen 9x9 (Online Shared Puzzle + Solo)
+    └── noitu/                  # Nối Từ Tiếng Việt (Online Party 2-6p + AI)
 ```
 
 ## Chạy cục bộ (Local)

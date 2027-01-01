@@ -113,6 +113,7 @@
     var homePath = opts.homePath || '../../index.html';
     var scoreFormat = opts.scoreFormat || 'number';
     var showStats = opts.showStats !== false && Boolean(gameId) && Boolean(global.MindArenaStorage);
+    var hasOnline = Boolean(global.MindArenaOnline);
 
     var headerEl = document.createElement('header');
     headerEl.className = 'ma-sub-header';
@@ -150,6 +151,12 @@
 
         '<div class="ma-sub-header__right">' +
           statHtml +
+          (hasOnline
+            ? '<button type="button" class="ma-profile-btn" data-ma-profile-btn title="Tài khoản / Biệt danh Online">' +
+                '<span class="ma-avatar" data-ma-profile-avatar><span data-ma-profile-initials>M</span><span class="ma-avatar__dot" data-ma-profile-dot></span></span>' +
+                '<span class="ma-profile-name" data-ma-profile-name>Hồ sơ</span>' +
+              '</button>'
+            : '') +
           '<button type="button" class="ma-sound-btn" data-ma-sound-toggle aria-label="Bật hoặc tắt âm thanh" aria-pressed="false">' +
             '<span data-ma-sound-icon style="display:inline-flex">' + SVG_SOUND_ON + '</span>' +
             '<span class="ma-sound-btn__label" data-ma-sound-label>Âm thanh</span>' +
@@ -162,6 +169,20 @@
     var soundLabel = headerEl.querySelector('[data-ma-sound-label]');
     var backLink = headerEl.querySelector('.ma-back-btn');
     var highScoreEl = headerEl.querySelector('[data-ma-highscore]');
+    var profileBtn = headerEl.querySelector('[data-ma-profile-btn]');
+    var profileAvatar = headerEl.querySelector('[data-ma-profile-avatar]');
+    var profileInitials = headerEl.querySelector('[data-ma-profile-initials]');
+    var profileDot = headerEl.querySelector('[data-ma-profile-dot]');
+    var profileName = headerEl.querySelector('[data-ma-profile-name]');
+
+    function syncProfileUI() {
+      if (!profileBtn || !global.MindArenaOnline) return;
+      var p = global.MindArenaOnline.getProfile();
+      profileAvatar.style.background = p.avatarColor;
+      profileInitials.textContent = p.initials;
+      profileName.textContent = p.displayName;
+      profileDot.classList.toggle('is-online', p.isOnline);
+    }
 
     function syncSoundUI(muted) {
       soundBtn.classList.toggle('is-muted', muted);
@@ -181,6 +202,15 @@
     }
 
     syncSoundUI(isMuted());
+    syncProfileUI();
+
+    if (profileBtn) {
+      profileBtn.addEventListener('click', function () {
+        if (global.MindArenaAudio && !isMuted()) global.MindArenaAudio.playClick();
+        global.MindArenaOnline.openProfileModal();
+      });
+      global.addEventListener('mindarena:profilechange', syncProfileUI);
+    }
 
     soundBtn.addEventListener('click', function () {
       if (global.MindArenaAudio && typeof global.MindArenaAudio.toggleMute === 'function') {

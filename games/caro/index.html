@@ -16,6 +16,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../shared/theme.css" />
+  <link rel="stylesheet" href="../../shared/online-ui.css" />
   <link rel="stylesheet" href="caro.css" />
 </head>
 <body class="text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-white">
@@ -43,6 +44,21 @@
   <main class="caro-workspace relative z-10">
     <!-- Left Stage: Turn Timer + 15x15 Glass Board -->
     <section class="caro-stage" aria-label="Bàn cờ Caro 15x15">
+      <!-- Online Room Strip (shown only in Online PvP mode) -->
+      <div id="caro-room-strip" class="ma-room-strip" style="width:var(--caro-board-size);max-width:100%;" hidden>
+        <div class="ma-room-strip__top">
+          <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+            <span id="caro-room-code" class="ma-room-code-chip">PHÒNG: ------</span>
+            <span id="caro-room-status" style="font-size:0.74rem;color:#94a3b8;">Đang chờ đối thủ...</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <button id="caro-copy-invite" type="button" class="ma-btn" style="height:30px;padding:0 0.65rem;font-size:0.72rem;">Copy link mời</button>
+            <button id="caro-leave-room" type="button" class="ma-btn ma-btn--danger" style="height:30px;padding:0 0.65rem;font-size:0.72rem;">Rời phòng</button>
+          </div>
+        </div>
+        <div id="caro-room-players" class="ma-room-players"></div>
+      </div>
+
       <!-- Turn Indicator & 30s Timer Bar -->
       <div class="caro-turn-bar glass-panel">
         <div class="caro-turn-bar__row">
@@ -110,9 +126,10 @@
       <!-- Mode & AI Settings -->
       <div class="caro-panel glass-panel caro-panel--controls">
         <h2 class="caro-panel__title">Chế độ chơi</h2>
-        <div class="caro-segmented caro-segmented--2" role="group" aria-label="Chọn chế độ chơi">
-          <button type="button" class="caro-seg-btn is-active" data-mode="ai" aria-pressed="true">Đấu với AI</button>
-          <button type="button" class="caro-seg-btn" data-mode="pvp" aria-pressed="false">2 Người chơi</button>
+        <div class="caro-segmented caro-segmented--3" role="group" aria-label="Chọn chế độ chơi">
+          <button type="button" class="caro-seg-btn is-active" data-mode="ai" aria-pressed="true">Đấu AI</button>
+          <button type="button" class="caro-seg-btn" data-mode="pvp" aria-pressed="false">2 Người</button>
+          <button type="button" class="caro-seg-btn" data-mode="online" aria-pressed="false">Online</button>
         </div>
 
         <div id="ai-options" class="mt-4 space-y-3.5">
@@ -229,6 +246,8 @@
   <!-- Shared Modules & Game Scripts -->
   <script src="../../shared/storage.js"></script>
   <script src="../../shared/audio.js"></script>
+  <script src="../../shared/firebase-config.js"></script>
+  <script src="../../shared/online.js"></script>
   <script src="../../shared/header.js"></script>
   <script src="ai.js"></script>
   <script src="game.js"></script>

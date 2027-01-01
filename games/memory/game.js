@@ -161,6 +161,7 @@
   // ---------- Dependencies ----------
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
+  var Online = window.MindArenaOnline;
 
   // ---------- State ----------
   var state = {
@@ -178,7 +179,14 @@
     timerStartMs: 0,
     timerAccumulatedMs: 0,
     timerIntervalId: null,
-    pendingTimers: []
+    pendingTimers: [],
+    // Online Race state
+    isOnline: false,
+    roomCode: '',
+    roomData: null,
+    onlineSeq: -1,
+    onlineUnsub: null,
+    deckSeed: 0
   };
 
   // ---------- DOM Refs ----------
@@ -208,6 +216,15 @@
   var elModalReplay = document.getElementById('mem-modal-replay');
 
   var elConfetti = document.getElementById('confetti-canvas');
+  var elModeSolo = document.getElementById('mem-mode-solo');
+  var elModeOnline = document.getElementById('mem-mode-online');
+  var elRoomStrip = document.getElementById('mem-room-strip');
+  var elRoomCode = document.getElementById('mem-room-code');
+  var elRoomStatus = document.getElementById('mem-room-status');
+  var elStartOnline = document.getElementById('mem-start-online');
+  var elCopyInvite = document.getElementById('mem-copy-invite');
+  var elLeaveRoom = document.getElementById('mem-leave-room');
+  var elRoomPlayers = document.getElementById('mem-room-players');
 
   // ---------- Per-Mode Best Time Storage ----------
   function readModeBests() {
@@ -246,6 +263,24 @@
     var mins = Math.floor(sec / 60);
     var rem = sec % 60;
     return String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+  }
+
+  function seededShuffle(array, seed) {
+    var a = seed >>> 0;
+    function rand() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    var arr = array.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rand() * (i + 1));
+      var tmp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = tmp;
+    }
+    return arr;
   }
 
   function shuffle(array) {
@@ -434,13 +469,16 @@
 
   // ---------- Board Builder ----------
   function buildDeck(pairsCount) {
-    var chosen = shuffle(ICON_DECK).slice(0, pairsCount);
+    var shufFn = state.deckSeed > 0
+      ? function (arr) { return seededShuffle(arr, state.deckSeed); }
+      : shuffle;
+    var chosen = shufFn(ICON_DECK).slice(0, pairsCount);
     var doubled = [];
     chosen.forEach(function (icon, idx) {
       doubled.push({ pairId: idx, icon: icon });
       doubled.push({ pairId: idx, icon: icon });
     });
-    return shuffle(doubled);
+    return shufFn(doubled);
   }
 
   function renderBoard() {
@@ -548,6 +586,13 @@
         }
         showComboToast(state.combo);
         updateHUD();
+        if (state.isOnline && Online && state.roomCode) {
+          Online.updatePlayer(state.roomCode, {
+            progress: state.matchedPairs,
+            score: state.moves,
+            status: 'playing'
+          }).catch(function () {});
+        }
 
         schedule(function () {
           first.el.classList.remove('is-just-matched');
@@ -609,6 +654,14 @@
     if (AudioFX && typeof AudioFX.playWin === 'function') {
       AudioFX.playWin();
     }
+    if (state.isOnline && Online && state.roomCode) {
+      Online.updatePlayer(state.roomCode, {
+        progress: state.totalPairs,
+        score: finalSeconds,
+        moves: state.moves,
+        status: 'finished'
+      }).catch(function () {});
+    }
     launchConfetti();
     updateHUD();
 
@@ -658,6 +711,110 @@
     updateHUD();
   }
 
+  // ---------- Online Race Mode (cùng 1 bộ thẻ seed) ----------
+  function disconnectOnline(doLeave) {
+    if (state.onlineUnsub) { state.onlineUnsub(); state.onlineUnsub = null; }
+    var old = state.roomCode;
+    state.isOnline = false;
+    state.roomCode = '';
+    state.roomData = null;
+    state.onlineSeq = -1;
+    state.deckSeed = 0;
+    if (elModeSolo && elModeOnline) {
+      elModeSolo.classList.add('ma-btn--primary');
+      elModeOnline.classList.remove('ma-btn--primary');
+    }
+    if (elRoomStrip) elRoomStrip.hidden = true;
+    if (doLeave && old && Online) Online.leaveRoom(old);
+  }
+
+  function renderOnlineStrip() {
+    if (!elRoomStrip || !state.roomData || !Online) return;
+    var players = state.roomData.players || {};
+    var uids = Object.keys(players);
+    var myUid = Online.getUid();
+    var isHost = state.roomData.hostUid === myUid;
+    var rs = state.roomData.state || {};
+    var started = rs.status === 'playing';
+
+    elRoomStrip.hidden = false;
+    elModeSolo.classList.remove('ma-btn--primary');
+    elModeOnline.classList.add('ma-btn--primary');
+    elRoomCode.textContent = 'PHÒNG: ' + state.roomCode;
+    elRoomStatus.textContent = started
+      ? ('Đua cùng đề ' + MODES[state.mode].gridLabel)
+      : ('Đang chờ (' + uids.length + '/6 người)');
+    elStartOnline.hidden = !(isHost && !started);
+
+    uids.sort(function (a, b) {
+      var pa = players[a];
+      var pb = players[b];
+      if ((pb.progress || 0) !== (pa.progress || 0)) return (pb.progress || 0) - (pa.progress || 0);
+      return (pa.score || 9999) - (pb.score || 9999);
+    });
+
+    elRoomPlayers.innerHTML = '';
+    uids.forEach(function (uid) {
+      var p = players[uid];
+      var done = p.status === 'finished';
+      var card = document.createElement('div');
+      card.className = 'ma-room-player' + (done ? ' is-active' : '');
+      card.innerHTML =
+        '<span class="ma-avatar" style="background:' + Online.escapeHtml(p.avatarColor || '#34d399') + ';">' +
+          Online.escapeHtml(Online.getInitials(p.name || 'P')) +
+          '<span class="ma-avatar__dot' + (p.online !== false ? ' is-online' : '') + '"></span>' +
+        '</span>' +
+        '<div class="ma-room-player__info">' +
+          '<span class="ma-room-player__name">' + Online.escapeHtml(p.name || 'Player') + (uid === myUid ? ' (Bạn)' : '') + '</span>' +
+          '<span class="ma-room-player__meta">' + (Number(p.progress) || 0) + '/' + state.totalPairs + ' cặp' + (done ? (' · ' + formatTime(p.score)) : '') + '</span>' +
+        '</div>';
+      elRoomPlayers.appendChild(card);
+    });
+  }
+
+  function enterOnlineRoom(code) {
+    disconnectOnline(false);
+    state.isOnline = true;
+    state.roomCode = code;
+    state.onlineSeq = -1;
+    state.onlineUnsub = Online.subscribeRoom(code, function (room) {
+      if (!room) {
+        disconnectOnline(false);
+        resetGame(false);
+        return;
+      }
+      state.roomData = room;
+      var rs = room.state || {};
+      var seq = Number(rs.seq) || 0;
+      if (seq !== state.onlineSeq && rs.seed) {
+        state.onlineSeq = seq;
+        state.mode = MODES[rs.mode] ? rs.mode : state.mode;
+        state.deckSeed = Number(rs.seed) || 0;
+        resetGame(false);
+        if (rs.status === 'playing') startTimer();
+      }
+      renderOnlineStrip();
+    });
+    renderOnlineStrip();
+  }
+
+  function openOnlineLobby() {
+    if (!Online) return;
+    Online.openRoomLobbyModal({
+      gameId: 'memory',
+      gameTitle: 'Đua Lật Thẻ 3D',
+      maxPlayers: 6,
+      getCreateOptions: function () {
+        var seed = (Math.floor(Math.random() * 900000) + 100000);
+        return {
+          meta: { label: MODES[state.mode].gridLabel },
+          initialState: { status: 'waiting', mode: state.mode, seed: seed, seq: 1 }
+        };
+      },
+      onEnterRoom: function (code) { enterOnlineRoom(code); }
+    });
+  }
+
   // ---------- Event Binding ----------
   function bindEvents() {
     elGrid.addEventListener('click', function (event) {
@@ -666,6 +823,43 @@
       var index = parseInt(cardEl.getAttribute('data-index'), 10);
       if (Number.isInteger(index)) handleCardClick(index);
     });
+
+    if (elModeSolo) {
+      elModeSolo.addEventListener('click', function () {
+        if (!state.isOnline) return;
+        disconnectOnline(true);
+        resetGame(true);
+      });
+    }
+    if (elModeOnline) {
+      elModeOnline.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        openOnlineLobby();
+      });
+    }
+    if (elStartOnline) {
+      elStartOnline.addEventListener('click', function () {
+        if (!Online || !state.roomCode) return;
+        var seed = Math.floor(Math.random() * 900000) + 100000;
+        Online.updateRoomMeta(state.roomCode, { status: 'playing' });
+        Online.setRoomState(state.roomCode, { status: 'playing', mode: state.mode, seed: seed, seq: state.onlineSeq + 1 });
+      });
+    }
+    if (elCopyInvite) {
+      elCopyInvite.addEventListener('click', function () {
+        if (!Online || !state.roomCode) return;
+        Online.copyText(Online.buildInviteUrl(state.roomCode)).then(function () {
+          elCopyInvite.textContent = 'Đã copy ✓';
+          setTimeout(function () { elCopyInvite.textContent = 'Copy link mời'; }, 1600);
+        });
+      });
+    }
+    if (elLeaveRoom) {
+      elLeaveRoom.addEventListener('click', function () {
+        disconnectOnline(true);
+        resetGame(true);
+      });
+    }
 
     document.querySelectorAll('[data-diff]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -703,6 +897,14 @@
   function init() {
     bindEvents();
     resetGame(false);
+    if (Online) {
+      var urlRoom = Online.getRoomFromUrl();
+      if (urlRoom) {
+        Online.joinRoom(urlRoom).then(function (res) { enterOnlineRoom(res.code); }).catch(openOnlineLobby);
+      } else if (window.location.search.indexOf('online=1') !== -1) {
+        openOnlineLobby();
+      }
+    }
   }
 
   if (document.readyState === 'loading') {

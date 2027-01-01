@@ -16,6 +16,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../shared/theme.css" />
+  <link rel="stylesheet" href="../../shared/online-ui.css" />
 
   <style>
     :root {
@@ -761,6 +762,28 @@
   ></div>
 
   <main class="nt-layout relative z-10">
+    <!-- Mode Switch: Đấu AI vs Phòng Online (2-6 người) -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:0.4rem;">
+      <button id="nt-mode-ai" type="button" class="ma-btn ma-btn--primary" style="height:34px;padding:0 0.9rem;font-size:0.78rem;border-radius:999px;">Đấu với AI</button>
+      <button id="nt-mode-online" type="button" class="ma-btn" style="height:34px;padding:0 0.9rem;font-size:0.78rem;border-radius:999px;">Phòng Online (2–6p)</button>
+    </div>
+
+    <!-- Online Room Strip (hidden in AI mode) -->
+    <div id="nt-room-strip" class="ma-room-strip" hidden>
+      <div class="ma-room-strip__top">
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <span id="nt-room-code" class="ma-room-code-chip">PHÒNG: ------</span>
+          <span id="nt-room-status" style="font-size:0.74rem;color:#94a3b8;">Đang chờ người chơi...</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+          <button id="nt-start-online" type="button" class="ma-btn ma-btn--primary" hidden style="height:30px;padding:0 0.72rem;font-size:0.72rem;">Bắt đầu ván</button>
+          <button id="nt-copy-invite" type="button" class="ma-btn" style="height:30px;padding:0 0.65rem;font-size:0.72rem;">Copy link mời</button>
+          <button id="nt-leave-room" type="button" class="ma-btn ma-btn--danger" style="height:30px;padding:0 0.65rem;font-size:0.72rem;">Rời phòng</button>
+        </div>
+      </div>
+      <div id="nt-room-players" class="ma-room-players"></div>
+    </div>
+
     <!-- Metrics Ribbon -->
     <section class="nt-metrics glass-panel" aria-label="Thống kê ván đấu">
       <div class="nt-metric">
@@ -943,6 +966,8 @@
   <!-- Shared Modules -->
   <script src="../../shared/storage.js"></script>
   <script src="../../shared/audio.js"></script>
+  <script src="../../shared/firebase-config.js"></script>
+  <script src="../../shared/online.js"></script>
   <script src="../../shared/header.js"></script>
 
   <!-- Guard to show a friendly hint if browser blocks ES module imports over file:// -->

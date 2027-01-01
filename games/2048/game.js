@@ -15,6 +15,7 @@
 
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
+  var Online = window.MindArenaOnline;
 
   var state = {
     tiles: [],          // [{ id, r, c, value, isNew, isMerged, el }]
@@ -29,7 +30,13 @@
     undoStack: [],      // [{ tiles: [{r,c,value}], score, maxTile, won2048, keepPlaying }]
     touchStartX: 0,
     touchStartY: 0,
-    touchActive: false
+    touchActive: false,
+    // Online Score Battle state
+    isOnline: false,
+    roomCode: '',
+    roomData: null,
+    onlineSeq: -1,
+    onlineUnsub: null
   };
 
   // ---------- DOM Refs ----------
@@ -57,6 +64,15 @@
   var elModalPrimary = document.getElementById('n2048-modal-primary');
 
   var elConfetti = document.getElementById('confetti-canvas');
+  var elModeSolo = document.getElementById('n2048-mode-solo');
+  var elModeOnline = document.getElementById('n2048-mode-online');
+  var elRoomStrip = document.getElementById('n2048-room-strip');
+  var elRoomCode = document.getElementById('n2048-room-code');
+  var elRoomStatus = document.getElementById('n2048-room-status');
+  var elStartOnline = document.getElementById('n2048-start-online');
+  var elCopyInvite = document.getElementById('n2048-copy-invite');
+  var elLeaveRoom = document.getElementById('n2048-leave-room');
+  var elRoomPlayers = document.getElementById('n2048-room-players');
 
   // ---------- Confetti ----------
   var confetti = [];
@@ -467,12 +483,14 @@
       state.moving = false;
       saveRunState();
       updateHUD();
+      push2048Progress('playing');
 
       if (reached2048Now) {
         if (Storage && typeof Storage.recordGameResult === 'function') {
           Storage.recordGameResult(GAME_ID, { won: true, score: state.score });
         }
         if (AudioFX) AudioFX.playWin();
+        push2048Progress('won');
         launchConfetti();
         showModal('win');
         return;
@@ -481,6 +499,7 @@
       if (!canMoveAny()) {
         state.gameOver = true;
         saveRunState();
+        push2048Progress('finished');
         if (Storage) {
           if (!state.won2048) {
             Storage.recordGameResult(GAME_ID, { won: false, score: state.score });
@@ -579,8 +598,148 @@
     updateHUD();
   }
 
+  // ---------- Online Score Battle (đua điểm realtime 2-6 người) ----------
+  function push2048Progress(status) {
+    if (!state.isOnline || !Online || !state.roomCode) return;
+    Online.updatePlayer(state.roomCode, {
+      score: state.score,
+      progress: state.maxTile,
+      status: status || 'playing'
+    }).catch(function () {});
+  }
+
+  function disconnectOnline(doLeave) {
+    if (state.onlineUnsub) { state.onlineUnsub(); state.onlineUnsub = null; }
+    var old = state.roomCode;
+    state.isOnline = false;
+    state.roomCode = '';
+    state.roomData = null;
+    state.onlineSeq = -1;
+    if (elModeSolo && elModeOnline) {
+      elModeSolo.classList.add('ma-btn--primary');
+      elModeOnline.classList.remove('ma-btn--primary');
+    }
+    if (elRoomStrip) elRoomStrip.hidden = true;
+    if (doLeave && old && Online) Online.leaveRoom(old);
+  }
+
+  function renderOnlineStrip() {
+    if (!elRoomStrip || !state.roomData || !Online) return;
+    var players = state.roomData.players || {};
+    var uids = Object.keys(players);
+    var myUid = Online.getUid();
+    var isHost = state.roomData.hostUid === myUid;
+
+    elRoomStrip.hidden = false;
+    elModeSolo.classList.remove('ma-btn--primary');
+    elModeOnline.classList.add('ma-btn--primary');
+    elRoomCode.textContent = 'PHÒNG: ' + state.roomCode;
+    elRoomStatus.textContent = 'Đua điểm (' + uids.length + '/6 người)';
+    elStartOnline.hidden = !isHost;
+
+    uids.sort(function (a, b) {
+      return (Number(players[b].score) || 0) - (Number(players[a].score) || 0);
+    });
+
+    elRoomPlayers.innerHTML = '';
+    uids.forEach(function (uid, idx) {
+      var p = players[uid];
+      var card = document.createElement('div');
+      card.className = 'ma-room-player' + (idx === 0 && (Number(p.score) || 0) > 0 ? ' is-active' : '');
+      card.innerHTML =
+        '<span class="ma-avatar" style="background:' + Online.escapeHtml(p.avatarColor || '#a855f7') + ';">' +
+          Online.escapeHtml(Online.getInitials(p.name || 'P')) +
+          '<span class="ma-avatar__dot' + (p.online !== false ? ' is-online' : '') + '"></span>' +
+        '</span>' +
+        '<div class="ma-room-player__info">' +
+          '<span class="ma-room-player__name">#' + (idx + 1) + ' ' + Online.escapeHtml(p.name || 'Player') + (uid === myUid ? ' (Bạn)' : '') + '</span>' +
+          '<span class="ma-room-player__meta">' + (Number(p.score) || 0).toLocaleString('vi-VN') + 'đ · Max ' + (Number(p.progress) || 2) + '</span>' +
+        '</div>';
+      elRoomPlayers.appendChild(card);
+    });
+  }
+
+  function enterOnlineRoom(code) {
+    disconnectOnline(false);
+    state.isOnline = true;
+    state.roomCode = code;
+    state.onlineSeq = -1;
+    startNewGame(false);
+    push2048Progress('playing');
+
+    state.onlineUnsub = Online.subscribeRoom(code, function (room) {
+      if (!room) {
+        disconnectOnline(false);
+        return;
+      }
+      state.roomData = room;
+      var rs = room.state || {};
+      var seq = Number(rs.seq) || 0;
+      if (state.onlineSeq !== -1 && seq !== state.onlineSeq) {
+        state.onlineSeq = seq;
+        startNewGame(false);
+        push2048Progress('playing');
+      } else if (state.onlineSeq === -1) {
+        state.onlineSeq = seq;
+      }
+      renderOnlineStrip();
+    });
+    renderOnlineStrip();
+  }
+
+  function openOnlineLobby() {
+    if (!Online) return;
+    Online.openRoomLobbyModal({
+      gameId: '2048',
+      gameTitle: 'Đua điểm 2048 Neon',
+      maxPlayers: 6,
+      getCreateOptions: function () {
+        return {
+          meta: { label: 'Đua điểm' },
+          initialState: { status: 'playing', seq: 1 }
+        };
+      },
+      onEnterRoom: function (code) { enterOnlineRoom(code); }
+    });
+  }
+
   // ---------- Event Binding ----------
   function bindEvents() {
+    if (elModeSolo) {
+      elModeSolo.addEventListener('click', function () {
+        if (!state.isOnline) return;
+        if (AudioFX) AudioFX.playClick();
+        disconnectOnline(true);
+      });
+    }
+    if (elModeOnline) {
+      elModeOnline.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        openOnlineLobby();
+      });
+    }
+    if (elStartOnline) {
+      elStartOnline.addEventListener('click', function () {
+        if (!Online || !state.roomCode) return;
+        Online.updateRoomState(state.roomCode, { status: 'playing', seq: state.onlineSeq + 1 });
+      });
+    }
+    if (elCopyInvite) {
+      elCopyInvite.addEventListener('click', function () {
+        if (!Online || !state.roomCode) return;
+        Online.copyText(Online.buildInviteUrl(state.roomCode)).then(function () {
+          elCopyInvite.textContent = 'Đã copy ✓';
+          setTimeout(function () { elCopyInvite.textContent = 'Copy link mời'; }, 1600);
+        });
+      });
+    }
+    if (elLeaveRoom) {
+      elLeaveRoom.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        disconnectOnline(true);
+      });
+    }
+
     document.addEventListener('keydown', function (event) {
       if (state.moving) return;
       var k = event.key;
@@ -697,6 +856,15 @@
       }
     } else {
       startNewGame(false);
+    }
+
+    if (Online) {
+      var urlRoom = Online.getRoomFromUrl();
+      if (urlRoom) {
+        Online.joinRoom(urlRoom).then(function (res) { enterOnlineRoom(res.code); }).catch(openOnlineLobby);
+      } else if (window.location.search.indexOf('online=1') !== -1) {
+        openOnlineLobby();
+      }
     }
   }
 

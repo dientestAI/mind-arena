@@ -22,6 +22,7 @@
 
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
+  var Online = window.MindArenaOnline;
   var Gen = window.SudokuGenerator;
 
   // ---------- Game State ----------
@@ -49,7 +50,13 @@
     elapsedMs: 0,
     timerStartMs: 0,
     timerIntervalId: null,
-    modalTimerId: null
+    modalTimerId: null,
+    // Online Race (cùng 1 đề Sudoku duy nhất 1 nghiệm)
+    isOnline: false,
+    roomCode: '',
+    roomData: null,
+    onlineSeq: -1,
+    onlineUnsub: null
   };
 
   // ---------- DOM Refs ----------
@@ -92,6 +99,15 @@
   var elModalNew = document.getElementById('sdk-modal-new');
 
   var elConfetti = document.getElementById('confetti-canvas');
+  var elModeSolo = document.getElementById('sdk-mode-solo');
+  var elModeOnline = document.getElementById('sdk-mode-online');
+  var elRoomStrip = document.getElementById('sdk-room-strip');
+  var elRoomCode = document.getElementById('sdk-room-code');
+  var elRoomStatus = document.getElementById('sdk-room-status');
+  var elStartOnline = document.getElementById('sdk-start-online');
+  var elCopyInvite = document.getElementById('sdk-copy-invite');
+  var elLeaveRoom = document.getElementById('sdk-leave-room');
+  var elRoomPlayers = document.getElementById('sdk-room-players');
 
   var cellButtons = [];
   var numButtons = {};
@@ -640,6 +656,7 @@
       pulseCells([{ r: r, c: c }], 'just-placed', 280);
       checkCompletedGroups(r, c);
       updateControlsUI();
+      pushSudokuProgress('playing');
 
       if (isBoardSolved()) {
         finishGame(true);
@@ -658,6 +675,7 @@
       renderHighlightsAndBoard();
       pulseCells([{ r: r, c: c }], 'just-error', 400);
       updateControlsUI();
+      pushSudokuProgress('playing');
 
       if (state.mistakes >= MAX_MISTAKES) {
         finishGame(false);
@@ -816,8 +834,10 @@
         }
       }
       if (AudioFX) AudioFX.playWin();
+      pushSudokuProgress('finished');
       launchConfetti();
     } else {
+      pushSudokuProgress('out');
       if (Storage) {
         var lossRes = Storage.recordGameResult(GAME_ID, { won: false });
         if (lossRes) {
@@ -859,7 +879,7 @@
     }, won ? 420 : 200);
   }
 
-  function startNewGame(difficulty, playSound) {
+  function startNewGame(difficulty, playSound, sharedGenerated) {
     if (playSound && AudioFX) AudioFX.playClick();
     if (difficulty && SCORE_RULES[difficulty]) {
       state.difficulty = difficulty;
@@ -878,8 +898,8 @@
     elPauseBtnLabel.textContent = 'Tạm dừng';
     elPauseBtn.setAttribute('aria-pressed', 'false');
 
-    // Sinh đề duy nhất 1 nghiệm
-    var generated = Gen.generate(state.difficulty);
+    // Dùng đề chung từ phòng Online hoặc sinh đề duy nhất 1 nghiệm mới
+    var generated = sharedGenerated || Gen.generate(state.difficulty);
     state.puzzle = generated.puzzle;
     state.solution = generated.solution;
     state.clues = generated.clues;
@@ -918,6 +938,129 @@
     startTimer();
   }
 
+  // ---------- Online Race Mode (cùng 1 đề Sudoku duy nhất 1 nghiệm) ----------
+  function countCorrectlyFilled() {
+    var filled = 0;
+    for (var r = 0; r < 9; r++) {
+      for (var c = 0; c < 9; c++) {
+        if (state.puzzle[r][c] === 0 && state.board[r][c] === state.solution[r][c]) filled++;
+      }
+    }
+    return filled;
+  }
+
+  function pushSudokuProgress(status) {
+    if (!state.isOnline || !Online || !state.roomCode) return;
+    var totalToFill = Math.max(1, 81 - state.clues);
+    Online.updatePlayer(state.roomCode, {
+      progress: Math.round((countCorrectlyFilled() / totalToFill) * 100),
+      score: state.score,
+      mistakes: state.mistakes,
+      status: status || 'playing'
+    }).catch(function () {});
+  }
+
+  function disconnectOnline(doLeave) {
+    if (state.onlineUnsub) { state.onlineUnsub(); state.onlineUnsub = null; }
+    var old = state.roomCode;
+    state.isOnline = false;
+    state.roomCode = '';
+    state.roomData = null;
+    state.onlineSeq = -1;
+    if (elModeSolo && elModeOnline) {
+      elModeSolo.classList.add('ma-btn--primary');
+      elModeOnline.classList.remove('ma-btn--primary');
+    }
+    if (elRoomStrip) elRoomStrip.hidden = true;
+    if (doLeave && old && Online) Online.leaveRoom(old);
+  }
+
+  function renderOnlineStrip() {
+    if (!elRoomStrip || !state.roomData || !Online) return;
+    var players = state.roomData.players || {};
+    var uids = Object.keys(players);
+    var myUid = Online.getUid();
+    var isHost = state.roomData.hostUid === myUid;
+    var rs = state.roomData.state || {};
+    var started = rs.status === 'playing';
+
+    elRoomStrip.hidden = false;
+    elModeSolo.classList.remove('ma-btn--primary');
+    elModeOnline.classList.add('ma-btn--primary');
+    elRoomCode.textContent = 'PHÒNG: ' + state.roomCode;
+    elRoomStatus.textContent = started ? 'Đang đua cùng 1 đề' : ('Chờ (' + uids.length + '/6 người)');
+    elStartOnline.hidden = !(isHost && !started);
+
+    uids.sort(function (a, b) {
+      var pa = players[a];
+      var pb = players[b];
+      if ((pb.progress || 0) !== (pa.progress || 0)) return (pb.progress || 0) - (pa.progress || 0);
+      return (pb.score || 0) - (pa.score || 0);
+    });
+
+    elRoomPlayers.innerHTML = '';
+    uids.forEach(function (uid) {
+      var p = players[uid];
+      var card = document.createElement('div');
+      card.className = 'ma-room-player' + (p.status === 'finished' ? ' is-active' : '') + (p.status === 'out' ? ' is-out' : '');
+      card.innerHTML =
+        '<span class="ma-avatar" style="background:' + Online.escapeHtml(p.avatarColor || '#f59e0b') + ';">' +
+          Online.escapeHtml(Online.getInitials(p.name || 'P')) +
+          '<span class="ma-avatar__dot' + (p.online !== false ? ' is-online' : '') + '"></span>' +
+        '</span>' +
+        '<div class="ma-room-player__info">' +
+          '<span class="ma-room-player__name">' + Online.escapeHtml(p.name || 'Player') + (uid === myUid ? ' (Bạn)' : '') + '</span>' +
+          '<span class="ma-room-player__meta">' + (Number(p.progress) || 0) + '% · Lỗi ' + (Number(p.mistakes) || 0) + '/3</span>' +
+        '</div>';
+      elRoomPlayers.appendChild(card);
+    });
+  }
+
+  function enterOnlineRoom(code) {
+    disconnectOnline(false);
+    state.isOnline = true;
+    state.roomCode = code;
+    state.onlineSeq = -1;
+    state.onlineUnsub = Online.subscribeRoom(code, function (room) {
+      if (!room) {
+        disconnectOnline(false);
+        startNewGame(state.difficulty, false);
+        return;
+      }
+      state.roomData = room;
+      var rs = room.state || {};
+      var seq = Number(rs.seq) || 0;
+      if (seq !== state.onlineSeq && Array.isArray(rs.puzzle) && Array.isArray(rs.solution)) {
+        state.onlineSeq = seq;
+        startNewGame(rs.difficulty || state.difficulty, false, {
+          puzzle: rs.puzzle,
+          solution: rs.solution,
+          clues: Number(rs.clues) || 30,
+          difficulty: rs.difficulty || state.difficulty
+        });
+      }
+      renderOnlineStrip();
+    });
+    renderOnlineStrip();
+  }
+
+  function openOnlineLobby() {
+    if (!Online) return;
+    Online.openRoomLobbyModal({
+      gameId: 'sudoku',
+      gameTitle: 'Đua Sudoku Zen 9×9',
+      maxPlayers: 6,
+      getCreateOptions: function () {
+        var g = Gen.generate(state.difficulty);
+        return {
+          meta: { label: SCORE_RULES[state.difficulty].label },
+          initialState: { status: 'waiting', difficulty: state.difficulty, puzzle: g.puzzle, solution: g.solution, clues: g.clues, seq: 1 }
+        };
+      },
+      onEnterRoom: function (code) { enterOnlineRoom(code); }
+    });
+  }
+
   // ---------- Event Binding ----------
   function bindEvents() {
     elGrid.addEventListener('click', function (event) {
@@ -927,6 +1070,43 @@
       var c = parseInt(cell.getAttribute('data-col'), 10);
       selectCell(r, c);
     });
+
+    if (elModeSolo) {
+      elModeSolo.addEventListener('click', function () {
+        if (!state.isOnline) return;
+        disconnectOnline(true);
+        startNewGame(state.difficulty, true);
+      });
+    }
+    if (elModeOnline) {
+      elModeOnline.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        openOnlineLobby();
+      });
+    }
+    if (elStartOnline) {
+      elStartOnline.addEventListener('click', function () {
+        if (!Online || !state.roomCode) return;
+        var g = Gen.generate(state.difficulty);
+        Online.updateRoomMeta(state.roomCode, { status: 'playing' });
+        Online.setRoomState(state.roomCode, { status: 'playing', difficulty: state.difficulty, puzzle: g.puzzle, solution: g.solution, clues: g.clues, seq: state.onlineSeq + 1 });
+      });
+    }
+    if (elCopyInvite) {
+      elCopyInvite.addEventListener('click', function () {
+        if (!Online || !state.roomCode) return;
+        Online.copyText(Online.buildInviteUrl(state.roomCode)).then(function () {
+          elCopyInvite.textContent = 'Đã copy ✓';
+          setTimeout(function () { elCopyInvite.textContent = 'Copy link mời'; }, 1600);
+        });
+      });
+    }
+    if (elLeaveRoom) {
+      elLeaveRoom.addEventListener('click', function () {
+        disconnectOnline(true);
+        startNewGame(state.difficulty, true);
+      });
+    }
 
     elNumpad.addEventListener('click', function (event) {
       var btn = event.target.closest('.sdk-num-btn');
@@ -1031,6 +1211,14 @@
     buildNumpadDOM();
     bindEvents();
     startNewGame('medium', false);
+    if (Online) {
+      var urlRoom = Online.getRoomFromUrl();
+      if (urlRoom) {
+        Online.joinRoom(urlRoom).then(function (res) { enterOnlineRoom(res.code); }).catch(openOnlineLobby);
+      } else if (window.location.search.indexOf('online=1') !== -1) {
+        openOnlineLobby();
+      }
+    }
   }
 
   if (document.readyState === 'loading') {

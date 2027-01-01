@@ -52,6 +52,7 @@
   // ---------- Dependencies ----------
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
+  var Online = window.MindArenaOnline;
   var AI = window.CaroAI;
 
   // ---------- Game State ----------
@@ -59,7 +60,7 @@
     board: [],
     history: [],       // [{ r, c, player }]
     turn: 'X',
-    mode: 'ai',        // 'ai' | 'pvp'
+    mode: 'ai',        // 'ai' | 'pvp' | 'online'
     difficulty: 'hard',// 'easy' | 'medium' | 'hard'
     humanSide: 'X',    // 'X' | 'O' (dùng trong chế độ AI)
     gameOver: false,
@@ -72,7 +73,14 @@
     turnDeadline: 0,
     lastWarnSecond: 0,
     timerPausedForTab: false,
-    sessionScore: { X: 0, draw: 0, O: 0 }
+    sessionScore: { X: 0, draw: 0, O: 0 },
+    // Online PvP state
+    roomCode: '',
+    roomData: null,
+    myOnlineSide: 'X',
+    onlineSeq: -1,
+    onlineReady: false,
+    onlineUnsub: null
   };
 
   // ---------- DOM Refs ----------
@@ -117,6 +125,12 @@
   var elResultInspect = document.getElementById('result-inspect');
 
   var elConfettiCanvas = document.getElementById('confetti-canvas');
+  var elRoomStrip = document.getElementById('caro-room-strip');
+  var elRoomCode = document.getElementById('caro-room-code');
+  var elRoomStatus = document.getElementById('caro-room-status');
+  var elRoomPlayers = document.getElementById('caro-room-players');
+  var elCopyInvite = document.getElementById('caro-copy-invite');
+  var elLeaveRoom = document.getElementById('caro-leave-room');
   var cellButtons = [];
 
   // ---------- Confetti Engine ----------
@@ -264,6 +278,12 @@
   }
 
   function getPlayerLabel(side) {
+    if (state.mode === 'online') {
+      var players = (state.roomData && state.roomData.players) || {};
+      var match = Object.keys(players).map(function (k) { return players[k]; }).filter(function (p) { return p.side === side; })[0];
+      if (side === state.myOnlineSide) return 'Bạn (' + side + ')';
+      return (match && match.name ? match.name : 'Đối thủ') + ' (' + side + ')';
+    }
     if (state.mode === 'ai') {
       return side === state.humanSide ? 'Bạn (' + side + ')' : 'AI (' + side + ')';
     }
@@ -323,6 +343,9 @@
     if (state.mode === 'ai') {
       var base = state.difficulty === 'hard' ? 2000 : (state.difficulty === 'medium' ? 1000 : 500);
       return base + efficiencyBonus + timeLeftSec * 5;
+    }
+    if (state.mode === 'online') {
+      return 1500 + efficiencyBonus + timeLeftSec * 6;
     }
     return 400 + Math.max(0, (90 - moveCount) * 5) + timeLeftSec * 3;
   }
@@ -516,6 +539,17 @@
 
   function handleTimeout() {
     if (state.gameOver) return;
+    if (state.mode === 'online') {
+      if (state.turn === state.myOnlineSide && state.onlineReady && Online) {
+        var oppSide = state.turn === 'X' ? 'O' : 'X';
+        Online.updateRoomState(state.roomCode, {
+          winner: oppSide,
+          reason: 'timeout',
+          seq: state.onlineSeq + 1
+        });
+      }
+      return;
+    }
     var loser = state.turn;
     var winner = loser === 'X' ? 'O' : 'X';
     finishGame(winner, null, 'timeout');
@@ -530,10 +564,11 @@
   }
 
   function updateHUD() {
+    var onlineLocked = state.mode === 'online' && (!state.onlineReady || state.turn !== state.myOnlineSide);
     // Grid classes
     elGrid.classList.toggle('turn-x', state.turn === 'X');
     elGrid.classList.toggle('turn-o', state.turn === 'O');
-    elGrid.classList.toggle('is-locked', state.gameOver || state.aiThinking);
+    elGrid.classList.toggle('is-locked', state.gameOver || state.aiThinking || onlineLocked);
 
     // Active turn indicator
     elTurnIcon.innerHTML = state.turn === 'X' ? SVG_MINI_X : SVG_MINI_O;
@@ -542,7 +577,10 @@
     elTurnName.classList.toggle('is-x', state.turn === 'X');
     elTurnName.classList.toggle('is-o', state.turn === 'O');
 
-    if (state.gameOver) {
+    if (state.mode === 'online' && !state.onlineReady) {
+      elTurnLabel.textContent = 'Phòng Online';
+      elTurnName.textContent = 'Đang chờ đối thủ vào...';
+    } else if (state.gameOver) {
       elTurnLabel.textContent = 'Trạng thái';
       elTurnName.textContent = state.winner === 'draw' ? 'Hòa cờ' : getPlayerLabel(state.winner) + ' thắng';
     } else {
@@ -553,7 +591,10 @@
     elThinking.hidden = !state.aiThinking;
 
     // Scoreboard labels & active turn highlight
-    if (state.mode === 'ai') {
+    if (state.mode === 'online') {
+      elScoreTagX.textContent = getPlayerLabel('X');
+      elScoreTagO.textContent = getPlayerLabel('O');
+    } else if (state.mode === 'ai') {
       elScoreTagX.textContent = state.humanSide === 'X' ? 'Bạn (X)' : 'AI (X)';
       elScoreTagO.textContent = state.humanSide === 'O' ? 'Bạn (O)' : 'AI (O)';
     } else {
@@ -567,13 +608,14 @@
     elScoreBoxX.classList.toggle('is-turn-x', !state.gameOver && state.turn === 'X');
     elScoreBoxO.classList.toggle('is-turn-o', !state.gameOver && state.turn === 'O');
 
-    // AI options visibility
+    // AI options visibility & Room strip visibility
     elAiOptions.hidden = state.mode !== 'ai';
+    if (elRoomStrip) elRoomStrip.hidden = state.mode !== 'online';
 
     // Move counter & Undo button state
     elMoveCount.textContent = String(state.history.length);
     var minUndoCount = (state.mode === 'ai' && state.humanSide === 'O') ? 2 : 1;
-    elBtnUndo.disabled = state.gameOver || state.aiThinking || state.history.length < minUndoCount;
+    elBtnUndo.disabled = state.mode === 'online' || state.gameOver || state.aiThinking || state.history.length < minUndoCount;
 
     // Segmented button active states
     document.querySelectorAll('[data-mode]').forEach(function (btn) {
@@ -689,8 +731,11 @@
       drawWinBeam(winLine, winner);
     }
 
-    var isHumanWin = (state.mode === 'pvp' && winner !== 'draw') || (state.mode === 'ai' && winner === state.humanSide);
-    var isAiWin = state.mode === 'ai' && winner === getAiSide();
+    var isHumanWin = (state.mode === 'pvp' && winner !== 'draw')
+      || (state.mode === 'ai' && winner === state.humanSide)
+      || (state.mode === 'online' && winner === state.myOnlineSide);
+    var isAiWin = (state.mode === 'ai' && winner === getAiSide())
+      || (state.mode === 'online' && winner !== 'draw' && winner !== state.myOnlineSide);
     var awardedScore = 0;
     var totalWinsAfter = Storage ? Storage.getWins(GAME_ID) : 0;
     var isNewHigh = false;
@@ -735,7 +780,21 @@
       accent = winner === 'O' ? '#ff4d94' : '#22d3ee';
       accentRgb = winner === 'O' ? '255, 77, 148' : '34, 211, 238';
 
-      if (state.mode === 'ai') {
+      if (state.mode === 'online') {
+        if (isHumanWin) {
+          badge = isNewHigh ? 'KỶ LỤC & THẮNG ONLINE' : 'CHIẾN THẮNG ONLINE';
+          title = 'Bạn đã hạ gục đối thủ!';
+          subtitle = reason === 'timeout'
+            ? 'Đối thủ hết 30 giây lượt đi.'
+            : 'Chiến thắng thuyết phục với đường 5 quân liên tiếp!';
+        } else {
+          badge = 'THẤT BẠI';
+          title = 'Đối thủ đã chiến thắng';
+          subtitle = reason === 'timeout'
+            ? 'Bạn đã hết 30 giây lượt đi.'
+            : 'Hãy bấm Chơi lại để tái đấu ngay!';
+        }
+      } else if (state.mode === 'ai') {
         if (isHumanWin) {
           badge = isNewHigh ? 'KỶ LỤC MỚI' : 'CHIẾN THẮNG';
           title = 'Bạn đã chiến thắng!';
@@ -844,11 +903,237 @@
 
     updateHUD();
 
+    if (state.mode === 'online') {
+      if (state.roomCode && Online && state.onlineReady) {
+        Online.updateRoomState(state.roomCode, {
+          moves: [],
+          turn: 'X',
+          winner: null,
+          reason: null,
+          turnDeadline: Online.serverNow() + TURN_DURATION_MS,
+          seq: state.onlineSeq + 1
+        });
+      }
+      return;
+    }
+
     if (state.mode === 'ai' && state.humanSide === 'O') {
       scheduleAIMove();
     } else {
       startTurnTimer(TURN_DURATION_MS);
     }
+  }
+
+  // ---------- Online PvP Controller ----------
+  function disconnectOnline(doLeave) {
+    if (state.onlineUnsub) {
+      state.onlineUnsub();
+      state.onlineUnsub = null;
+    }
+    var oldCode = state.roomCode;
+    state.roomCode = '';
+    state.roomData = null;
+    state.onlineReady = false;
+    state.onlineSeq = -1;
+    if (doLeave && oldCode && Online) {
+      Online.leaveRoom(oldCode);
+    }
+  }
+
+  function renderRoomStrip() {
+    if (!elRoomStrip || !state.roomData) return;
+    elRoomCode.textContent = 'PHÒNG: ' + state.roomCode;
+    var playersObj = state.roomData.players || {};
+    var uids = Object.keys(playersObj);
+    elRoomStatus.textContent = uids.length < 2
+      ? 'Đang chờ đối thủ vào...'
+      : (state.gameOver ? 'Đã kết thúc — bấm Chơi lại để tái đấu' : 'Đang thi đấu trực tiếp');
+
+    elRoomPlayers.innerHTML = '';
+    uids.sort(function (a, b) {
+      return playersObj[a].side === 'X' ? -1 : (playersObj[b].side === 'X' ? 1 : 0);
+    }).forEach(function (uid) {
+      var p = playersObj[uid];
+      var isTurn = !state.gameOver && state.onlineReady && p.side === state.turn;
+      var card = document.createElement('div');
+      card.className = 'ma-room-player' + (isTurn ? ' is-active' : '');
+      card.innerHTML =
+        '<span class="ma-avatar" style="background:' + Online.escapeHtml(p.avatarColor || '#38bdf8') + ';">' +
+          Online.escapeHtml(Online.getInitials(p.name || 'P')) +
+          '<span class="ma-avatar__dot' + (p.online !== false ? ' is-online' : '') + '"></span>' +
+        '</span>' +
+        '<div class="ma-room-player__info">' +
+          '<span class="ma-room-player__name">' + Online.escapeHtml(p.name || 'Người chơi') + (uid === Online.getUid() ? ' (Bạn)' : '') + '</span>' +
+          '<span class="ma-room-player__meta">Cầm quân ' + Online.escapeHtml(p.side || '?') + '</span>' +
+        '</div>';
+      elRoomPlayers.appendChild(card);
+    });
+  }
+
+  function enterOnlineRoom(code, isHost) {
+    disconnectOnline(false);
+    state.mode = 'online';
+    state.roomCode = code;
+    state.myOnlineSide = isHost ? 'X' : 'O';
+    state.onlineSeq = -1;
+    state.onlineReady = false;
+    state.sessionScore = { X: 0, draw: 0, O: 0 };
+
+    cancelPendingAI();
+    stopTurnTimer();
+    stopConfetti();
+    clearWinBeam();
+    elResultOverlay.hidden = true;
+    elStatusBanner.hidden = true;
+    state.board = createEmptyBoard();
+    state.history = [];
+    state.turn = 'X';
+    state.gameOver = false;
+    state.winner = null;
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) renderCell(r, c, null, false);
+    }
+
+    if (Online && Online.getUid()) {
+      Online.updatePlayer(code, { side: isHost ? 'X' : 'O' }).catch(function () {});
+    }
+
+    state.onlineUnsub = Online.subscribeRoom(code, function (room) {
+      if (!room) {
+        disconnectOnline(false);
+        state.mode = 'ai';
+        resetGame(false);
+        return;
+      }
+      state.roomData = room;
+      var players = room.players || {};
+      var uids = Object.keys(players);
+      var myUid = Online.getUid();
+
+      // Đảm bảo chủ phòng luôn cầm X, khách cầm O
+      if (room.hostUid === myUid) {
+        state.myOnlineSide = 'X';
+        if (players[myUid] && players[myUid].side !== 'X') {
+          Online.updatePlayer(code, { side: 'X' }).catch(function () {});
+        }
+      } else {
+        state.myOnlineSide = 'O';
+        if (players[myUid] && players[myUid].side !== 'O') {
+          Online.updatePlayer(code, { side: 'O' }).catch(function () {});
+        }
+      }
+
+      // Chủ phòng tự động mở ván khi đủ 2 người
+      if (room.hostUid === myUid && room.status === 'waiting' && uids.length >= 2) {
+        Online.updateRoomMeta(code, { status: 'playing' });
+        Online.setRoomState(code, {
+          moves: [],
+          turn: 'X',
+          winner: null,
+          reason: null,
+          turnDeadline: Online.serverNow() + TURN_DURATION_MS,
+          seq: 1
+        });
+      }
+
+      state.onlineReady = uids.length >= 2 && room.status === 'playing';
+      var rs = room.state || {};
+      var seq = Number(rs.seq) || 0;
+      if (seq !== state.onlineSeq) {
+        var wasReset = !Array.isArray(rs.moves) || rs.moves.length < state.history.length;
+        state.onlineSeq = seq;
+        var moves = Array.isArray(rs.moves) ? rs.moves : [];
+
+        if (wasReset) {
+          stopConfetti();
+          clearWinBeam();
+          elResultOverlay.hidden = true;
+          elStatusBanner.hidden = true;
+          state.gameOver = false;
+          state.winner = null;
+          state.board = createEmptyBoard();
+          state.history = [];
+          for (var rr = 0; rr < SIZE; rr++) {
+            for (var cc = 0; cc < SIZE; cc++) renderCell(rr, cc, null, false);
+          }
+        }
+
+        // Áp dụng các nước đi mới
+        for (var i = state.history.length; i < moves.length; i++) {
+          var mv = moves[i];
+          if (!mv || !inBounds(mv.r, mv.c)) continue;
+          state.board[mv.r][mv.c] = mv.player;
+          state.history.push({ r: mv.r, c: mv.c, player: mv.player });
+          renderCell(mv.r, mv.c, mv.player, i === moves.length - 1);
+          if (i === moves.length - 1 && AudioFX) AudioFX.playMove();
+        }
+        updateLastMoveMarker();
+
+        state.turn = rs.turn || 'X';
+
+        if (rs.winner && !state.gameOver) {
+          var winLine = null;
+          if ((rs.winner === 'X' || rs.winner === 'O') && state.history.length > 0) {
+            var lastMv = state.history[state.history.length - 1];
+            winLine = findWinningLine(state.board, lastMv.r, lastMv.c, rs.winner);
+          }
+          finishGame(rs.winner, winLine, rs.reason || 'five');
+        } else if (!rs.winner && state.onlineReady) {
+          var leftMs = Math.max(1000, Math.min(TURN_DURATION_MS, (Number(rs.turnDeadline) || (Online.serverNow() + TURN_DURATION_MS)) - Online.serverNow()));
+          startTurnTimer(leftMs);
+        }
+      }
+
+      renderRoomStrip();
+      updateHUD();
+    });
+
+    renderRoomStrip();
+    updateHUD();
+  }
+
+  function submitOnlineMove(r, c) {
+    if (!state.onlineReady || state.gameOver || state.turn !== state.myOnlineSide || !Online) return;
+    if (state.board[r][c]) return;
+
+    var nextMoves = state.history.concat([{ r: r, c: c, player: state.myOnlineSide }]);
+    state.board[r][c] = state.myOnlineSide;
+    var winLine = findWinningLine(state.board, r, c, state.myOnlineSide);
+    state.board[r][c] = null;
+
+    var winner = winLine ? state.myOnlineSide : (nextMoves.length >= SIZE * SIZE ? 'draw' : null);
+    var reason = winLine ? 'five' : (winner === 'draw' ? 'full' : null);
+
+    Online.updateRoomState(state.roomCode, {
+      moves: nextMoves,
+      turn: state.myOnlineSide === 'X' ? 'O' : 'X',
+      winner: winner,
+      reason: reason,
+      turnDeadline: Online.serverNow() + TURN_DURATION_MS,
+      seq: state.onlineSeq + 1
+    });
+  }
+
+  function openOnlineLobby() {
+    if (!Online) return;
+    Online.openRoomLobbyModal({
+      gameId: 'caro',
+      gameTitle: 'Cờ Caro 15×15 (1v1)',
+      maxPlayers: 2,
+      getCreateOptions: function () {
+        return {
+          meta: { label: '1v1 Caro' },
+          playerData: { side: 'X' },
+          initialState: { moves: [], turn: 'X', winner: null, reason: null, turnDeadline: 0, seq: 0 }
+        };
+      },
+      onEnterRoom: function (code, isHost) {
+        enterOnlineRoom(code, isHost);
+      },
+      onCancel: function () {
+        if (state.mode !== 'online') updateHUD();
+      }
+    });
   }
 
   // ---------- Event Listeners ----------
@@ -864,6 +1149,11 @@
       var c = parseInt(cell.getAttribute('data-col'), 10);
       if (!inBounds(r, c) || state.board[r][c]) return;
 
+      if (state.mode === 'online') {
+        submitOnlineMove(r, c);
+        return;
+      }
+
       placeStone(r, c, state.turn);
     });
 
@@ -871,12 +1161,39 @@
     document.querySelectorAll('[data-mode]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var nextMode = btn.getAttribute('data-mode');
+        if (nextMode === 'online') {
+          if (AudioFX) AudioFX.playClick();
+          openOnlineLobby();
+          return;
+        }
         if (nextMode === state.mode) return;
+        disconnectOnline(true);
         state.mode = nextMode;
         state.sessionScore = { X: 0, draw: 0, O: 0 };
         resetGame(true);
       });
     });
+
+    if (elCopyInvite) {
+      elCopyInvite.addEventListener('click', function () {
+        if (!Online || !state.roomCode) return;
+        var link = Online.buildInviteUrl(state.roomCode);
+        Online.copyText(link).then(function () {
+          elCopyInvite.textContent = 'Đã copy ✓';
+          setTimeout(function () { elCopyInvite.textContent = 'Copy link mời'; }, 1600);
+        });
+      });
+    }
+
+    if (elLeaveRoom) {
+      elLeaveRoom.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        disconnectOnline(true);
+        state.mode = 'ai';
+        state.sessionScore = { X: 0, draw: 0, O: 0 };
+        resetGame(false);
+      });
+    }
 
     // Mức độ khó AI
     document.querySelectorAll('[data-diff]').forEach(function (btn) {
@@ -951,6 +1268,20 @@
     buildGridDOM();
     bindEvents();
     resetGame(false);
+
+    if (Online) {
+      var urlRoom = Online.getRoomFromUrl();
+      if (urlRoom) {
+        Online.joinRoom(urlRoom).then(function (res) {
+          var isHost = res.room.hostUid === Online.getUid();
+          enterOnlineRoom(res.code, isHost);
+        }).catch(function () {
+          openOnlineLobby();
+        });
+      } else if (window.location.search.indexOf('online=1') !== -1) {
+        openOnlineLobby();
+      }
+    }
   }
 
   if (document.readyState === 'loading') {

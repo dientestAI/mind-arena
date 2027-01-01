@@ -16,6 +16,7 @@ window.__NOITU_MODULE_LOADED__ = true;
 
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
+  var Online = window.MindArenaOnline;
 
   // ---------- Chuẩn hóa chuỗi tiếng Việt (NFC + bỏ khoảng trắng thừa + lowercase) ----------
   function normalizePhrase(raw) {
@@ -88,7 +89,17 @@ window.__NOITU_MODULE_LOADED__ = true;
     lastTickSec: 0,
     pausedForTab: false,
     aiTimeoutId: null,
-    modalTimeoutId: null
+    modalTimeoutId: null,
+    // Online Party Room (2-6 người)
+    mode: 'ai',             // 'ai' | 'online'
+    roomCode: '',
+    roomData: null,
+    onlineSeq: -1,
+    onlineUnsub: null,
+    onlineTurnUid: '',
+    onlineEliminated: {},
+    onlineTurnOrder: [],
+    onlineStarted: false
   };
 
   // ---------- DOM Refs ----------
@@ -136,6 +147,15 @@ window.__NOITU_MODULE_LOADED__ = true;
   var elModalReplay = document.getElementById('nt-modal-replay');
 
   var elParticleCanvas = document.getElementById('particle-canvas');
+  var elModeAiBtn = document.getElementById('nt-mode-ai');
+  var elModeOnlineBtn = document.getElementById('nt-mode-online');
+  var elRoomStrip = document.getElementById('nt-room-strip');
+  var elRoomCode = document.getElementById('nt-room-code');
+  var elRoomStatus = document.getElementById('nt-room-status');
+  var elStartOnline = document.getElementById('nt-start-online');
+  var elCopyInvite = document.getElementById('nt-copy-invite');
+  var elLeaveRoom = document.getElementById('nt-leave-room');
+  var elRoomPlayers = document.getElementById('nt-room-players');
 
   // ---------- Particle Engine (cho Combo & Chiến thắng) ----------
   var particles = [];
@@ -326,12 +346,16 @@ window.__NOITU_MODULE_LOADED__ = true;
       }
 
       var chip = document.createElement('div');
-      var ownerCls = entry.owner === 'player'
-        ? 'nt-chip--player'
-        : (entry.owner === 'ai' ? 'nt-chip--ai' : 'nt-chip--start');
+      var myUid = Online ? Online.getUid() : '';
+      var isStart = entry.owner === 'start';
+      var isMe = entry.owner === 'player' || (state.mode === 'online' && entry.owner === myUid);
+      var ownerCls = isStart ? 'nt-chip--start' : (isMe ? 'nt-chip--player' : 'nt-chip--ai');
       chip.className = 'nt-chip ' + ownerCls + (idx === lastIdx ? ' is-latest' : '');
+      if (state.mode === 'online' && !isStart && entry.color) {
+        chip.style.borderColor = entry.color;
+      }
 
-      var tagText = entry.owner === 'player' ? 'Bạn' : (entry.owner === 'ai' ? 'AI' : 'Bắt đầu');
+      var tagText = isStart ? 'Bắt đầu' : (state.mode === 'online' ? (isMe ? 'Bạn' : (entry.name || 'Khách')) : (isMe ? 'Bạn' : 'AI'));
       var parts = entry.word.split(' ');
 
       var tagEl = document.createElement('span');
@@ -369,11 +393,22 @@ window.__NOITU_MODULE_LOADED__ = true;
     var first = parts[0] || '';
     var last = parts[1] || '';
 
-    elSpotlight.classList.toggle('is-ai-turn', state.aiThinking);
-    elTurnText.textContent = state.gameOver
-      ? 'Kết thúc ván đấu'
-      : (state.aiThinking ? 'AI đang suy nghĩ' : 'Lượt của bạn');
-    elAiDots.hidden = !state.aiThinking;
+    var isOnline = state.mode === 'online';
+    var myUid = Online ? Online.getUid() : '';
+    var isMyOnlineTurn = isOnline && state.onlineStarted && !state.gameOver && state.onlineTurnUid === myUid;
+
+    elSpotlight.classList.toggle('is-ai-turn', isOnline ? (state.onlineStarted && !isMyOnlineTurn) : state.aiThinking);
+    if (isOnline && !state.onlineStarted) {
+      elTurnText.textContent = 'Đang chờ bắt đầu';
+    } else if (state.gameOver) {
+      elTurnText.textContent = 'Kết thúc ván đấu';
+    } else if (isOnline) {
+      var curP = state.roomData && state.roomData.players ? state.roomData.players[state.onlineTurnUid] : null;
+      elTurnText.textContent = isMyOnlineTurn ? 'Lượt của bạn' : ('Lượt của ' + (curP ? curP.name : 'đối thủ'));
+    } else {
+      elTurnText.textContent = state.aiThinking ? 'AI đang suy nghĩ' : 'Lượt của bạn';
+    }
+    elAiDots.hidden = isOnline ? (!state.onlineStarted || isMyOnlineTurn || state.gameOver) : !state.aiThinking;
 
     elWordFirst.textContent = capitalizeFirst(first);
     elWordLast.textContent = last;
@@ -382,8 +417,12 @@ window.__NOITU_MODULE_LOADED__ = true;
     void elCurrentWord.offsetWidth;
     elCurrentWord.classList.add('is-updating');
 
-    if (state.gameOver) {
+    if (isOnline && !state.onlineStarted) {
+      elPromptHint.textContent = 'Chờ chủ phòng nhấn "Bắt đầu ván" (tối thiểu 2 người).';
+    } else if (state.gameOver) {
       elPromptHint.textContent = 'Nhấn "Chơi lại" để bắt đầu một chuỗi nối từ mới.';
+    } else if (isOnline && !isMyOnlineTurn) {
+      elPromptHint.innerHTML = 'Đang chờ người chơi nối từ bắt đầu bằng <strong>"' + escapeHtml(last) + '"</strong>...';
     } else if (state.aiThinking) {
       elPromptHint.innerHTML = 'AI đang tìm từ bắt đầu bằng tiếng <strong>"' + escapeHtml(last) + '"</strong>...';
     } else {
@@ -400,12 +439,20 @@ window.__NOITU_MODULE_LOADED__ = true;
     elDictSize.textContent = dictSet.size.toLocaleString('vi-VN') + ' từ';
     elHintCount.textContent = state.hintsLeft + '/' + MAX_HINTS;
 
-    var lockInput = state.gameOver || state.aiThinking;
+    var isOnline = state.mode === 'online';
+    var myUid = Online ? Online.getUid() : '';
+    var lockInput = state.gameOver || state.aiThinking || (isOnline && (!state.onlineStarted || state.onlineTurnUid !== myUid));
     elInput.disabled = lockInput;
     elSubmit.disabled = lockInput;
     elBtnHint.disabled = lockInput || state.hintsLeft <= 0;
-    elBtnSwap.disabled = lockInput;
-    elBtnSurrender.disabled = state.gameOver;
+    elBtnSwap.disabled = isOnline || lockInput;
+    elBtnSurrender.disabled = state.gameOver || (isOnline && (!state.onlineStarted || Boolean(state.onlineEliminated[myUid])));
+
+    if (elModeAiBtn && elModeOnlineBtn) {
+      elModeAiBtn.classList.toggle('ma-btn--primary', !isOnline);
+      elModeOnlineBtn.classList.toggle('ma-btn--primary', isOnline);
+    }
+    if (elRoomStrip) elRoomStrip.hidden = !isOnline;
   }
 
   // ---------- 15s Smooth Countdown Timer ----------
@@ -465,7 +512,11 @@ window.__NOITU_MODULE_LOADED__ = true;
 
       if (state.remainingMs <= 0) {
         stopTimer();
-        finishGame(false, 'timeout', 'Hết 15 giây! AI giành chiến thắng lượt này.');
+        if (state.mode === 'online') {
+          eliminateCurrentOnlinePlayer('timeout');
+        } else {
+          finishGame(false, 'timeout', 'Hết 15 giây! AI giành chiến thắng lượt này.');
+        }
         return;
       }
 
@@ -522,10 +573,6 @@ window.__NOITU_MODULE_LOADED__ = true;
 
     stopTimer();
     elInput.value = '';
-    state.usedWords.add(norm);
-    state.chain.push({ word: norm, owner: 'player' });
-    state.currentWord = norm;
-    state.requiredSyllable = parts[1];
     state.streak += 1;
 
     // Lưu trực tiếp kỷ lục chuỗi dài nhất nếu phá kỷ lục ngay trong ván
@@ -545,6 +592,16 @@ window.__NOITU_MODULE_LOADED__ = true;
     if (AudioFX && typeof AudioFX.playMatch === 'function') {
       AudioFX.playMatch(Math.min(6, Math.floor(state.streak / 2)));
     }
+
+    if (state.mode === 'online') {
+      submitOnlineWord(norm, parts[1]);
+      return;
+    }
+
+    state.usedWords.add(norm);
+    state.chain.push({ word: norm, owner: 'player' });
+    state.currentWord = norm;
+    state.requiredSyllable = parts[1];
 
     setFeedback('Chính xác! "' + capitalizeFirst(norm) + '" (+1 chuỗi)', 'ok');
     renderChain();
@@ -703,6 +760,10 @@ window.__NOITU_MODULE_LOADED__ = true;
 
   function surrenderGame() {
     if (state.gameOver) return;
+    if (state.mode === 'online') {
+      eliminateCurrentOnlinePlayer('surrender', Online ? Online.getUid() : '');
+      return;
+    }
     if (state.aiTimeoutId !== null) {
       clearTimeout(state.aiTimeoutId);
       state.aiTimeoutId = null;
@@ -778,6 +839,14 @@ window.__NOITU_MODULE_LOADED__ = true;
   }
 
   function startNewGame(playSound) {
+    if (state.mode === 'online') {
+      if (state.roomData && Online && state.roomData.hostUid === Online.getUid()) {
+        startOnlineRound(state.roomData);
+      } else {
+        setFeedback('Chờ chủ phòng bắt đầu ván mới.', 'info');
+      }
+      return;
+    }
     if (playSound && AudioFX) AudioFX.playClick();
 
     stopTimer();
@@ -821,6 +890,261 @@ window.__NOITU_MODULE_LOADED__ = true;
     }
   }
 
+  // ---------- Online Party Room (2-6 người) ----------
+  function disconnectOnline(doLeave) {
+    if (state.onlineUnsub) {
+      state.onlineUnsub();
+      state.onlineUnsub = null;
+    }
+    var old = state.roomCode;
+    state.roomCode = '';
+    state.roomData = null;
+    state.onlineSeq = -1;
+    state.onlineTurnUid = '';
+    state.onlineEliminated = {};
+    state.onlineTurnOrder = [];
+    state.onlineStarted = false;
+    if (doLeave && old && Online) Online.leaveRoom(old);
+  }
+
+  function findNextAliveUid(order, startIdx, elim) {
+    if (!order || order.length === 0) return '';
+    for (var step = 1; step <= order.length; step++) {
+      var idx = (startIdx + step) % order.length;
+      if (!elim[order[idx]]) return order[idx];
+    }
+    return '';
+  }
+
+  function countAlive(order, elim) {
+    var alive = [];
+    for (var i = 0; i < order.length; i++) {
+      if (!elim[order[i]]) alive.push(order[i]);
+    }
+    return alive;
+  }
+
+  function submitOnlineWord(normWord, nextSyl) {
+    if (!Online || !state.roomCode) return;
+    var p = Online.getProfile();
+    var myUid = Online.getUid();
+    var nextChain = state.chain.concat([{ word: normWord, owner: myUid, name: p.displayName, color: p.avatarColor }]);
+    var nextUsed = Array.from(state.usedWords).concat([normWord]);
+    var curIdx = state.onlineTurnOrder.indexOf(myUid);
+    var nextUid = findNextAliveUid(state.onlineTurnOrder, curIdx < 0 ? 0 : curIdx, state.onlineEliminated);
+
+    Online.updateRoomState(state.roomCode, {
+      chain: nextChain,
+      usedWords: nextUsed,
+      currentWord: normWord,
+      requiredSyllable: nextSyl,
+      turnUid: nextUid,
+      turnDeadline: Online.serverNow() + TURN_MS,
+      seq: state.onlineSeq + 1
+    });
+    Online.updatePlayer(state.roomCode, { score: state.streak }).catch(function () {});
+  }
+
+  function eliminateCurrentOnlinePlayer(reason, targetUid) {
+    if (!Online || !state.roomCode || !state.onlineStarted || state.gameOver) return;
+    var uid = targetUid || state.onlineTurnUid;
+    if (!uid) return;
+    var nextElim = Object.assign({}, state.onlineEliminated);
+    nextElim[uid] = true;
+    var alive = countAlive(state.onlineTurnOrder, nextElim);
+    var curIdx = state.onlineTurnOrder.indexOf(uid);
+    var nextUid = findNextAliveUid(state.onlineTurnOrder, curIdx < 0 ? 0 : curIdx, nextElim);
+
+    var winnerUid = alive.length <= 1 ? (alive[0] || '') : '';
+    var nextStatus = winnerUid ? 'finished' : 'playing';
+
+    Online.updateRoomState(state.roomCode, {
+      eliminated: nextElim,
+      turnUid: winnerUid ? '' : nextUid,
+      winnerUid: winnerUid,
+      reason: reason || 'timeout',
+      status: nextStatus,
+      turnDeadline: winnerUid ? 0 : (Online.serverNow() + TURN_MS),
+      seq: state.onlineSeq + 1
+    });
+    if (winnerUid) {
+      Online.updateRoomMeta(state.roomCode, { status: 'finished' }).catch(function () {});
+    }
+  }
+
+  function startOnlineRound(room) {
+    if (!Online || !room) return;
+    var players = room.players || {};
+    var order = Object.keys(players);
+    if (order.length < 2) return;
+    var starter = pickStarterWord('');
+    Online.updateRoomMeta(state.roomCode, { status: 'playing' });
+    Online.setRoomState(state.roomCode, {
+      status: 'playing',
+      chain: [{ word: starter, owner: 'start', name: 'Bắt đầu' }],
+      usedWords: [starter],
+      currentWord: starter,
+      requiredSyllable: starter.split(' ')[1],
+      turnOrder: order,
+      turnUid: order[0],
+      eliminated: {},
+      winnerUid: '',
+      reason: '',
+      turnDeadline: Online.serverNow() + TURN_MS,
+      seq: state.onlineSeq + 1
+    });
+  }
+
+  function renderOnlineRoomStrip() {
+    if (!elRoomStrip || !state.roomData || !Online) return;
+    var players = state.roomData.players || {};
+    var uids = Object.keys(players);
+    var myUid = Online.getUid();
+    var isHost = state.roomData.hostUid === myUid;
+
+    elRoomCode.textContent = 'PHÒNG: ' + state.roomCode;
+    elRoomStatus.textContent = !state.onlineStarted
+      ? ('Đang chờ (' + uids.length + '/6) — cần ≥ 2 người')
+      : (state.gameOver ? 'Đã kết thúc' : 'Đang thi đấu');
+
+    elStartOnline.hidden = !(isHost && !state.onlineStarted);
+    elStartOnline.disabled = uids.length < 2;
+
+    elRoomPlayers.innerHTML = '';
+    uids.forEach(function (uid) {
+      var p = players[uid];
+      var elim = Boolean(state.onlineEliminated[uid]);
+      var isTurn = state.onlineStarted && !state.gameOver && state.onlineTurnUid === uid && !elim;
+      var card = document.createElement('div');
+      card.className = 'ma-room-player' + (isTurn ? ' is-active' : '') + (elim ? ' is-out' : '');
+      card.innerHTML =
+        '<span class="ma-avatar" style="background:' + escapeHtml(p.avatarColor || '#22d3ee') + ';">' +
+          escapeHtml(Online.getInitials(p.name || 'P')) +
+          '<span class="ma-avatar__dot' + (p.online !== false ? ' is-online' : '') + '"></span>' +
+        '</span>' +
+        '<div class="ma-room-player__info">' +
+          '<span class="ma-room-player__name">' + escapeHtml(p.name || 'Người chơi') + (uid === myUid ? ' (Bạn)' : '') + '</span>' +
+          '<span class="ma-room-player__meta">' + (elim ? 'Đã loại' : ('Chuỗi: ' + (Number(p.score) || 0))) + '</span>' +
+        '</div>';
+      elRoomPlayers.appendChild(card);
+    });
+  }
+
+  function enterOnlineRoom(code) {
+    disconnectOnline(false);
+    stopTimer();
+    stopParticles();
+    if (state.aiTimeoutId !== null) { clearTimeout(state.aiTimeoutId); state.aiTimeoutId = null; }
+    elOverlay.hidden = true;
+
+    state.mode = 'online';
+    state.roomCode = code;
+    state.onlineSeq = -1;
+    state.streak = 0;
+    state.brokeBestThisGame = false;
+    state.hintsLeft = MAX_HINTS;
+    state.gameOver = false;
+    state.onlineStarted = false;
+
+    state.onlineUnsub = Online.subscribeRoom(code, function (room) {
+      if (!room) {
+        disconnectOnline(false);
+        state.mode = 'ai';
+        startNewGame(false);
+        return;
+      }
+      state.roomData = room;
+      var rs = room.state || {};
+      var seq = Number(rs.seq) || 0;
+      if (seq !== state.onlineSeq) {
+        var prevChainLen = state.chain.length;
+        state.onlineSeq = seq;
+        state.onlineStarted = rs.status === 'playing' || rs.status === 'finished';
+        state.onlineTurnOrder = Array.isArray(rs.turnOrder) ? rs.turnOrder : Object.keys(room.players || {});
+        state.onlineEliminated = rs.eliminated || {};
+        state.onlineTurnUid = rs.turnUid || '';
+        state.chain = Array.isArray(rs.chain) ? rs.chain : [];
+        state.usedWords = new Set(Array.isArray(rs.usedWords) ? rs.usedWords : []);
+        state.currentWord = rs.currentWord || (state.chain[state.chain.length - 1] ? state.chain[state.chain.length - 1].word : '');
+        state.requiredSyllable = rs.requiredSyllable || (state.currentWord ? state.currentWord.split(' ')[1] : '');
+
+        if (state.chain.length < prevChainLen) {
+          state.streak = 0;
+          state.brokeBestThisGame = false;
+          state.hintsLeft = MAX_HINTS;
+          state.gameOver = false;
+          elOverlay.hidden = true;
+          stopParticles();
+        } else if (state.chain.length > prevChainLen && state.chain.length > 1) {
+          var latest = state.chain[state.chain.length - 1];
+          if (latest.owner !== Online.getUid() && AudioFX) AudioFX.playMove();
+        }
+
+        renderChain();
+
+        var myUid = Online.getUid();
+        if (rs.winnerUid && !state.gameOver) {
+          var won = rs.winnerUid === myUid;
+          var winPlayer = (room.players && room.players[rs.winnerUid]) ? room.players[rs.winnerUid].name : 'Người chơi';
+          finishGame(won, won ? 'ai-stuck' : 'surrender', won ? 'Bạn là người trụ lại cuối cùng!' : (winPlayer + ' đã giành chiến thắng phòng này!'));
+        } else if (state.onlineStarted && !rs.winnerUid) {
+          state.gameOver = false;
+          if (state.onlineTurnUid === myUid && !state.onlineEliminated[myUid]) {
+            var opts = getUnusedNextWords(state.requiredSyllable);
+            if (opts.length === 0) {
+              eliminateCurrentOnlinePlayer('no-word', myUid);
+            } else {
+              var leftMs = Math.max(1000, Math.min(TURN_MS, (Number(rs.turnDeadline) || (Online.serverNow() + TURN_MS)) - Online.serverNow()));
+              startTurnTimer(leftMs);
+              setFeedback('Đến lượt bạn! Bắt đầu bằng "' + state.requiredSyllable + '".', '');
+              elInput.focus();
+            }
+          } else {
+            stopTimer();
+            paintTimer(TURN_MS);
+          }
+        }
+      }
+      renderOnlineRoomStrip();
+      renderSpotlight();
+      updateMetricsUI();
+    });
+
+    renderOnlineRoomStrip();
+    renderSpotlight();
+    updateMetricsUI();
+  }
+
+  function openOnlineLobby() {
+    if (!Online) return;
+    Online.openRoomLobbyModal({
+      gameId: 'noitu',
+      gameTitle: 'Nối Từ Tiếng Việt (2–6 người)',
+      maxPlayers: 6,
+      getCreateOptions: function () {
+        var starter = pickStarterWord('');
+        return {
+          meta: { label: 'Phòng Nối Từ' },
+          initialState: {
+            status: 'waiting',
+            chain: [{ word: starter, owner: 'start', name: 'Bắt đầu' }],
+            usedWords: [starter],
+            currentWord: starter,
+            requiredSyllable: starter.split(' ')[1],
+            turnOrder: [],
+            turnUid: '',
+            eliminated: {},
+            winnerUid: '',
+            seq: 0
+          }
+        };
+      },
+      onEnterRoom: function (code) {
+        enterOnlineRoom(code);
+      }
+    });
+  }
+
   // ---------- Gắn sự kiện ----------
   function bindEvents() {
     elForm.addEventListener('submit', handlePlayerSubmit);
@@ -833,6 +1157,43 @@ window.__NOITU_MODULE_LOADED__ = true;
       if (AudioFX) AudioFX.playClick();
       elOverlay.hidden = true;
     });
+
+    if (elModeAiBtn) {
+      elModeAiBtn.addEventListener('click', function () {
+        if (state.mode === 'ai') return;
+        disconnectOnline(true);
+        state.mode = 'ai';
+        startNewGame(true);
+      });
+    }
+    if (elModeOnlineBtn) {
+      elModeOnlineBtn.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        openOnlineLobby();
+      });
+    }
+    if (elStartOnline) {
+      elStartOnline.addEventListener('click', function () {
+        if (state.roomData) startOnlineRound(state.roomData);
+      });
+    }
+    if (elCopyInvite) {
+      elCopyInvite.addEventListener('click', function () {
+        if (!Online || !state.roomCode) return;
+        Online.copyText(Online.buildInviteUrl(state.roomCode)).then(function () {
+          elCopyInvite.textContent = 'Đã copy ✓';
+          setTimeout(function () { elCopyInvite.textContent = 'Copy link mời'; }, 1600);
+        });
+      });
+    }
+    if (elLeaveRoom) {
+      elLeaveRoom.addEventListener('click', function () {
+        if (AudioFX) AudioFX.playClick();
+        disconnectOnline(true);
+        state.mode = 'ai';
+        startNewGame(false);
+      });
+    }
 
     document.addEventListener('visibilitychange', function () {
       if (state.gameOver || state.aiThinking) return;
@@ -862,6 +1223,19 @@ window.__NOITU_MODULE_LOADED__ = true;
     }
     bindEvents();
     startNewGame(false);
+
+    if (Online) {
+      var urlRoom = Online.getRoomFromUrl();
+      if (urlRoom) {
+        Online.joinRoom(urlRoom).then(function (res) {
+          enterOnlineRoom(res.code);
+        }).catch(function () {
+          openOnlineLobby();
+        });
+      } else if (window.location.search.indexOf('online=1') !== -1) {
+        openOnlineLobby();
+      }
+    }
   }
 
   if (document.readyState === 'loading') {

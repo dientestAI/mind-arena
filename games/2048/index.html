@@ -16,6 +16,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../shared/theme.css" />
+  <link rel="stylesheet" href="../../shared/online-ui.css" />
   <link rel="stylesheet" href="neon2048.css" />
 </head>
 <body class="text-slate-100 antialiased selection:bg-purple-500/30 selection:text-white">
@@ -38,6 +39,27 @@
   ></div>
 
   <main class="n2048-main relative z-10">
+    <!-- Online Score Battle Switch -->
+    <div style="display:flex;align-items:center;gap:0.45rem;">
+      <button id="n2048-mode-solo" type="button" class="ma-btn ma-btn--primary" style="height:32px;padding:0 0.85rem;font-size:0.76rem;border-radius:999px;">Chơi đơn</button>
+      <button id="n2048-mode-online" type="button" class="ma-btn" style="height:32px;padding:0 0.85rem;font-size:0.76rem;border-radius:999px;">Đua điểm Online</button>
+    </div>
+
+    <div id="n2048-room-strip" class="ma-room-strip" style="width:var(--g2048-board-size);max-width:100%;" hidden>
+      <div class="ma-room-strip__top">
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <span id="n2048-room-code" class="ma-room-code-chip">PHÒNG: ------</span>
+          <span id="n2048-room-status" style="font-size:0.74rem;color:#94a3b8;">Đang đua điểm trực tiếp</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+          <button id="n2048-start-online" type="button" class="ma-btn ma-btn--primary" hidden style="height:30px;padding:0 0.72rem;font-size:0.72rem;">Reset đua</button>
+          <button id="n2048-copy-invite" type="button" class="ma-btn" style="height:30px;padding:0 0.65rem;font-size:0.72rem;">Copy link mời</button>
+          <button id="n2048-leave-room" type="button" class="ma-btn ma-btn--danger" style="height:30px;padding:0 0.65rem;font-size:0.72rem;">Rời phòng</button>
+        </div>
+      </div>
+      <div id="n2048-room-players" class="ma-room-players"></div>
+    </div>
+
     <!-- HUD Panel -->
     <section class="n2048-hud glass-panel" aria-label="Điểm số và điều khiển">
       <div class="n2048-scores">
@@ -150,6 +172,8 @@
 
   <script src="../../shared/storage.js"></script>
   <script src="../../shared/audio.js"></script>
+  <script src="../../shared/firebase-config.js"></script>
+  <script src="../../shared/online.js"></script>
   <script src="../../shared/header.js"></script>
   <script src="game.js"></script>
 </body>

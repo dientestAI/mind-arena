@@ -16,6 +16,7 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../shared/theme.css" />
+  <link rel="stylesheet" href="../../shared/online-ui.css" />
   <link rel="stylesheet" href="memory.css" />
 </head>
 <body class="text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-white">
@@ -41,6 +42,27 @@
   ></div>
 
   <main class="mem-main relative z-10">
+    <!-- Online Race Bar -->
+    <div style="display:flex;align-items:center;gap:0.45rem;">
+      <button id="mem-mode-solo" type="button" class="ma-btn ma-btn--primary" style="height:34px;padding:0 0.9rem;font-size:0.78rem;border-radius:999px;">Chơi đơn</button>
+      <button id="mem-mode-online" type="button" class="ma-btn" style="height:34px;padding:0 0.9rem;font-size:0.78rem;border-radius:999px;">Đua Online</button>
+    </div>
+
+    <div id="mem-room-strip" class="ma-room-strip" hidden>
+      <div class="ma-room-strip__top">
+        <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
+          <span id="mem-room-code" class="ma-room-code-chip">PHÒNG: ------</span>
+          <span id="mem-room-status" style="font-size:0.74rem;color:#94a3b8;">Đang chờ người chơi...</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+          <button id="mem-start-online" type="button" class="ma-btn ma-btn--primary" hidden style="height:30px;padding:0 0.72rem;font-size:0.72rem;">Bắt đầu đua</button>
+          <button id="mem-copy-invite" type="button" class="ma-btn" style="height:30px;padding:0 0.65rem;font-size:0.72rem;">Copy link mời</button>
+          <button id="mem-leave-room" type="button" class="ma-btn ma-btn--danger" style="height:30px;padding:0 0.65rem;font-size:0.72rem;">Rời phòng</button>
+        </div>
+      </div>
+      <div id="mem-room-players" class="ma-room-players"></div>
+    </div>
+
     <!-- Control & Live HUD Bar -->
     <section class="mem-hud glass-panel" aria-label="Điều khiển và thống kê">
       <div class="mem-hud__top">
@@ -160,6 +182,8 @@
   <!-- Shared Modules & Game Script -->
   <script src="../../shared/storage.js"></script>
   <script src="../../shared/audio.js"></script>
+  <script src="../../shared/firebase-config.js"></script>
+  <script src="../../shared/online.js"></script>
   <script src="../../shared/header.js"></script>
   <script src="game.js"></script>
 </body>
