@@ -12,9 +12,9 @@ var PIT_W = 1.62;
 var PIT_D = 1.76;
 
 var CAMERA_PRESETS = {
-  '3d':   { pos: new THREE.Vector3(0, 8.9, 8.2),  target: new THREE.Vector3(0, 0.25, -0.55), label: '3D Nghiêng' },
-  'high': { pos: new THREE.Vector3(0, 11.8, 4.2), target: new THREE.Vector3(0, 0, -0.15),    label: '3D Cao' },
-  'top':  { pos: new THREE.Vector3(0, 13.6, 0.01), target: new THREE.Vector3(0, 0, 0),       label: 'Trên cao' }
+  '3d':   { pos: new THREE.Vector3(0, 7.6, 11.4), target: new THREE.Vector3(0, 0.85, -1.25), label: '3D Nghiêng' },
+  'high': { pos: new THREE.Vector3(0, 12.2, 5.2), target: new THREE.Vector3(0, 0, -0.35),    label: '3D Cao' },
+  'top':  { pos: new THREE.Vector3(0, 14.8, 0.01), target: new THREE.Vector3(0, 0, 0),       label: 'Trên cao' }
 };
 var PRESET_ORDER = ['3d', 'high', 'top'];
 
@@ -187,12 +187,12 @@ function buildPottedTree(isPeach) {
 
 function buildFestivalFlag(colorHex) {
   var g = new THREE.Group();
-  var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 5.2, 8), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 }));
-  pole.position.y = 2.6; pole.castShadow = true; g.add(pole);
+  var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 4.1, 8), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 }));
+  pole.position.y = 2.05; pole.castShadow = true; g.add(pole);
   var finial = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.6, roughness: 0.25 }));
-  finial.position.y = 5.25; g.add(finial);
-  var cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 1.15, 4, 2), new THREE.MeshStandardMaterial({ color: colorHex, side: THREE.DoubleSide, roughness: 0.6 }));
-  cloth.position.set(0.62, 4.45, 0); cloth.rotation.z = Math.PI / 4; g.add(cloth);
+  finial.position.y = 4.15; g.add(finial);
+  var cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1, 4, 2), new THREE.MeshStandardMaterial({ color: colorHex, side: THREE.DoubleSide, roughness: 0.55 }));
+  cloth.position.set(0.6, 3.3, 0); cloth.rotation.z = Math.PI / 4; g.add(cloth);
   g.userData = { cloth: cloth };
   return g;
 }
@@ -276,22 +276,24 @@ function buildOpponentAvatar(diff) {
   }
   headGroup.add(starRing);
 
-  // Distinctive hair/hat per character
+  // Distinctive hair/hat per character (pulled back so eyes, brows & mouth are ALWAYS 100% visible!)
   if (diff === 'hard') {
-    var turban = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.14, 10, 24), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.45 }));
-    turban.rotation.x = Math.PI / 2; turban.position.y = 0.34; headGroup.add(turban);
-    var beard = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.52, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 }));
-    beard.rotation.x = Math.PI; beard.position.set(0, -0.45, 0.36); headGroup.add(beard);
+    var turban = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.14, 10, 24), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.45 }));
+    turban.rotation.x = Math.PI / 2; turban.position.y = 0.36; headGroup.add(turban);
+    var beard = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 }));
+    beard.rotation.x = Math.PI; beard.position.set(0, -0.45, 0.38); headGroup.add(beard);
   } else if (diff === 'medium') {
-    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.58, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.6), new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.58 }));
-    hair.position.y = 0.06; headGroup.add(hair);
-    var bow = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.35 }));
-    bow.position.set(0.35, 0.48, 0.18); headGroup.add(bow);
+    var hair = new THREE.Mesh(new THREE.SphereGeometry(0.57, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.48), new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.58 }));
+    hair.position.set(0, 0.08, -0.06); hair.rotation.x = -0.62; headGroup.add(hair);
+    var bun = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.58 }));
+    bun.position.set(0, 0.48, -0.28); headGroup.add(bun);
+    var bow = new THREE.Mesh(new THREE.OctahedronGeometry(0.19, 0), new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.35 }));
+    bow.position.set(0.32, 0.46, 0.06); headGroup.add(bow);
   } else {
-    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.52, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.46), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65 }));
-    cap.position.y = 0.12; headGroup.add(cap);
+    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.53, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65 }));
+    cap.position.set(0, 0.1, -0.05); cap.rotation.x = -0.58; headGroup.add(cap);
     var tuft = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
-    tuft.position.set(0, 0.58, 0.15); tuft.rotation.x = 0.45; headGroup.add(tuft);
+    tuft.position.set(0, 0.56, 0.08); tuft.rotation.x = 0.45; headGroup.add(tuft);
   }
 
   g.userData = { head: headGroup, browL: browL, browR: browR, smile: smileMouth, shock: shockMouth, sad: sadMouth, tL: tL, tR: tR, starRing: starRing };
@@ -413,10 +415,10 @@ var OAQ3D = {
     var ground = new THREE.Mesh(new THREE.PlaneGeometry(48, 48), new THREE.MeshStandardMaterial({ map: makeBrickTexture(), roughness: 0.86 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; this.scene.add(ground);
 
-    var wall = new THREE.Mesh(new THREE.BoxGeometry(30, 5.2, 0.6), new THREE.MeshStandardMaterial({ color: 0xe6dac6, roughness: 0.9 }));
-    wall.position.set(0, 2.6, -9.2); wall.receiveShadow = true; this.scene.add(wall);
-    var roof = new THREE.Mesh(new THREE.BoxGeometry(31, 0.65, 2.2), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 }));
-    roof.position.set(0, 5.3, -8.5); roof.rotation.x = 0.25; roof.castShadow = true; this.scene.add(roof);
+    var wall = new THREE.Mesh(new THREE.BoxGeometry(32, 4.3, 0.6), new THREE.MeshStandardMaterial({ color: 0xe6dac6, roughness: 0.9 }));
+    wall.position.set(0, 2.15, -8.8); wall.receiveShadow = true; this.scene.add(wall);
+    var roof = new THREE.Mesh(new THREE.BoxGeometry(33, 0.6, 2.1), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.6 }));
+    roof.position.set(0, 4.35, -8.1); roof.rotation.x = 0.25; roof.castShadow = true; this.scene.add(roof);
 
     // Subtle warm sunlit volumetric rays slanting across the courtyard!
     var rayMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false });
@@ -429,13 +431,13 @@ var OAQ3D = {
     var fCols = [0xef4444, 0xfbbf24, 0x22c55e, 0x3b82f6, 0xec4899];
     [-6.6, -3.3, 0, 3.3, 6.6].forEach((fx, idx) => {
       var fl = buildFestivalFlag(fCols[idx]);
-      fl.position.set(fx, 0, -8.1);
+      fl.position.set(fx, 0, -7.7);
       this.scene.add(fl);
       this.flags.push(fl);
     });
 
     [-4.5, 4.5].forEach((lx) => {
-      var l = buildLantern(); l.position.set(lx, 4.35, -7.5); this.scene.add(l); this.lanterns.push(l);
+      var l = buildLantern(); l.position.set(lx, 3.45, -7.1); this.scene.add(l); this.lanterns.push(l);
     });
 
     var peach = buildPottedTree(true); peach.position.set(-8.0, 0, -5.6); this.scene.add(peach);
@@ -482,8 +484,8 @@ var OAQ3D = {
       dMesh.position.set(pos.x, 0.03, pos.z + dz); this.scene.add(dMesh); this.pitDecals.push(dMesh);
     }
 
-    var qL = buildQuanFigurine(0x1d4ed8); qL.position.set(PIT_POS[0].x, 0.02, PIT_POS[0].z); this.scene.add(qL); this.quanMeshes[0] = qL;
-    var qR = buildQuanFigurine(0xdc2626); qR.position.set(PIT_POS[6].x, 0.02, PIT_POS[6].z); this.scene.add(qR); this.quanMeshes[1] = qR;
+    var qL = buildQuanFigurine(0x1d4ed8); qL.position.set(PIT_POS[0].x - 0.35, 0.02, PIT_POS[0].z - 0.35); this.scene.add(qL); this.quanMeshes[0] = qL;
+    var qR = buildQuanFigurine(0xdc2626); qR.position.set(PIT_POS[6].x + 0.35, 0.02, PIT_POS[6].z - 0.35); this.scene.add(qR); this.quanMeshes[1] = qR;
   },
 
   _buildProps: function () {
@@ -643,14 +645,16 @@ var OAQ3D = {
   hideHand: function () { this.handActive = false; if (this.handGroup) this.handGroup.visible = false; },
   shakeBoard: function (power) { this.shakePower = Math.max(this.shakePower, power || 0.25); },
 
-  _fillCluster: function (group, count, isBasket) {
+  _fillCluster: function (group, count, isBasket, hasQuan) {
     group.clear();
     var show = Math.min(count, isBasket ? 28 : 16);
     for (var i = 0; i < show; i++) {
       var m = new THREE.Mesh(this.shared.pebbleGeo, this.shared.pebbleMats[i % this.shared.pebbleMats.length]);
       var ang = i * 2.39996;
       var rad = isBasket ? Math.sqrt(i / Math.max(show, 1)) * 0.68 : (i === 0 ? 0 : Math.min(0.58, 0.24 + Math.sqrt(i) * 0.14));
-      m.position.set(Math.cos(ang) * rad, 0.13 + Math.floor(i / 8) * 0.14, Math.sin(ang) * rad);
+      var px = Math.cos(ang) * rad;
+      var pz = Math.sin(ang) * rad + (hasQuan ? 0.58 : 0);
+      m.position.set(px, 0.13 + Math.floor(i / 8) * 0.14, pz);
       m.scale.set(1.0 + (i % 3) * 0.08, 0.68, 0.88 + (i % 2) * 0.12);
       m.castShadow = true; m.receiveShadow = true; group.add(m);
     }
@@ -660,7 +664,7 @@ var OAQ3D = {
     if (!this.ready || !state) return;
     for (var i = 0; i < 12; i++) {
       var p = state.pits[i];
-      this._fillCluster(this.pitStoneGroups[i], p.dan, false);
+      this._fillCluster(this.pitStoneGroups[i], p.dan, false, (i === 0 || i === 6) && p.quan);
       var label = (i === 0 || i === 6) ? (p.quan ? (p.dan > 0 ? 'Q+' + p.dan : '') : (p.dan > 0 ? String(p.dan) : '')) : (p.dan > 0 ? String(p.dan) : '');
       var decal = this.pitDecals[i];
       if (decal.material.map) decal.material.map.dispose();
@@ -762,7 +766,7 @@ var OAQ3D = {
         u.head.rotation.x = 0.18;
       } else {
         this.opponentGroup.position.y = Math.sin(this.clockTime * 2.2) * 0.04;
-        u.head.rotation.set(0.06, Math.sin(this.clockTime * 0.9) * 0.08, 0);
+        u.head.rotation.set(-0.22, Math.sin(this.clockTime * 0.9) * 0.08, 0);
       }
     }
 
