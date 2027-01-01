@@ -1,0 +1,708 @@
+/**
+ * MIND ARENA — 2048 Neon Engine
+ * - Di chuyển mượt mà thực sự bằng ID riêng của từng ô (translate3d)
+ * - Hỗ trợ phím mũi tên / WASD, vuốt cảm ứng (Touch Swipe), nút điều hướng và Undo (tối đa 5 bước)
+ * - Tự động lưu ván đang chơi (localStorage) + lưu kỷ lục/số trận thắng vào MindArenaStorage
+ * - Chế độ Vô tận sau khi chạm mốc 2048 (giữ chiến thắng chỉ tính 1 lần mỗi ván)
+ */
+(function () {
+  'use strict';
+
+  var SIZE = 4;
+  var GAME_ID = '2048';
+  var SAVE_KEY = 'mind_arena_2048_state_v1';
+  var MAX_UNDO = 5;
+
+  var AudioFX = window.MindArenaAudio;
+  var Storage = window.MindArenaStorage;
+
+  var state = {
+    tiles: [],          // [{ id, r, c, value, isNew, isMerged, el }]
+    nextId: 1,
+    score: 0,
+    maxTile: 2,
+    won2048: false,     // đã chạm 2048 trong ván này (đã cộng 1 trận thắng)
+    keepPlaying: false, // tiếp tục vô tận sau 2048
+    gameOver: false,
+    moving: false,
+    moveTimeoutId: null,
+    undoStack: [],      // [{ tiles: [{r,c,value}], score, maxTile, won2048, keepPlaying }]
+    touchStartX: 0,
+    touchStartY: 0,
+    touchActive: false
+  };
+
+  // ---------- DOM Refs ----------
+  var elBoardInner = document.getElementById('n2048-board-inner');
+  var elBoardShell = document.getElementById('n2048-board-shell');
+  var elTileLayer = document.getElementById('n2048-tile-layer');
+  var elScoreBox = document.getElementById('n2048-score-box');
+  var elScore = document.getElementById('n2048-score');
+  var elBest = document.getElementById('n2048-best');
+  var elMaxTile = document.getElementById('n2048-max');
+  var elGoalText = document.getElementById('n2048-goal-text');
+  var elBtnUndo = document.getElementById('btn-undo');
+  var elBtnNew = document.getElementById('btn-new');
+
+  var elOverlay = document.getElementById('n2048-overlay');
+  var elModal = document.getElementById('n2048-modal');
+  var elModalBadge = document.getElementById('n2048-modal-badge');
+  var elModalTitle = document.getElementById('n2048-modal-title');
+  var elModalSub = document.getElementById('n2048-modal-sub');
+  var elModalScore = document.getElementById('n2048-modal-score');
+  var elModalBest = document.getElementById('n2048-modal-best');
+  var elModalMax = document.getElementById('n2048-modal-max');
+  var elModalWins = document.getElementById('n2048-modal-wins');
+  var elModalSecondary = document.getElementById('n2048-modal-secondary');
+  var elModalPrimary = document.getElementById('n2048-modal-primary');
+
+  var elConfetti = document.getElementById('confetti-canvas');
+
+  // ---------- Confetti ----------
+  var confetti = [];
+  var confettiRaf = null;
+
+  function stopConfetti() {
+    if (confettiRaf !== null) {
+      cancelAnimationFrame(confettiRaf);
+      confettiRaf = null;
+    }
+    confetti = [];
+    if (elConfetti) {
+      var ctx = elConfetti.getContext('2d');
+      if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    }
+  }
+
+  function launchConfetti() {
+    if (!elConfetti) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    elConfetti.width = Math.floor(w * dpr);
+    elConfetti.height = Math.floor(h * dpr);
+    var ctx = elConfetti.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    stopConfetti();
+    var palette = ['#a855f7', '#22d3ee', '#ec4899', '#fbbf24', '#34d399', '#ffffff'];
+    for (var i = 0; i < 130; i++) {
+      var left = i % 2 === 0;
+      confetti.push({
+        x: left ? w * 0.2 : w * 0.8,
+        y: h * 0.65,
+        vx: (left ? 1 : -1) * (2.6 + Math.random() * 6.5) + (Math.random() - 0.5) * 2.5,
+        vy: -(9.5 + Math.random() * 7.6),
+        size: 5 + Math.random() * 6,
+        ratio: 0.45 + Math.random() * 0.55,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.26,
+        sway: Math.random() * Math.PI * 2,
+        color: palette[(Math.random() * palette.length) | 0],
+        life: 1,
+        decay: 0.0044 + Math.random() * 0.0036
+      });
+    }
+
+    var last = performance.now();
+    function tick(now) {
+      var dt = Math.min(2.2, (now - last) / 16.67);
+      last = now;
+      ctx.clearRect(0, 0, w, h);
+
+      var alive = 0;
+      for (var i = 0; i < confetti.length; i++) {
+        var p = confetti[i];
+        if (p.life <= 0 || p.y > h + 30) continue;
+        alive++;
+        p.vy += 0.21 * dt;
+        p.vx *= Math.pow(0.988, dt);
+        p.x += (p.vx + Math.sin(now * 0.005 + p.sway) * 0.8) * dt;
+        p.y += p.vy * dt;
+        p.angle += p.spin * dt;
+        p.life -= p.decay * dt;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.25));
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -(p.size * p.ratio) / 2, p.size, p.size * p.ratio);
+        ctx.restore();
+      }
+      if (alive > 0) confettiRaf = requestAnimationFrame(tick);
+      else stopConfetti();
+    }
+    confettiRaf = requestAnimationFrame(tick);
+  }
+
+  // ---------- Persistence for In-Progress Run ----------
+  function saveRunState() {
+    if (state.gameOver) {
+      try { window.localStorage.removeItem(SAVE_KEY); } catch (err) {}
+      return;
+    }
+    try {
+      var payload = {
+        score: state.score,
+        maxTile: state.maxTile,
+        won2048: state.won2048,
+        keepPlaying: state.keepPlaying,
+        tiles: state.tiles.map(function (t) {
+          return { r: t.r, c: t.c, value: t.value };
+        })
+      };
+      window.localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    } catch (err) {
+      // Ignore storage error
+    }
+  }
+
+  function loadRunState() {
+    try {
+      var raw = window.localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.tiles) || data.tiles.length === 0) return null;
+      return data;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  // ---------- Positioning & DOM Helpers ----------
+  function getMetrics() {
+    var innerSize = elBoardInner.clientWidth || 360;
+    var gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g2048-gap')) || 10;
+    var cell = (innerSize - gap * (SIZE - 1)) / SIZE;
+    return { gap: gap, cell: cell };
+  }
+
+  function tileClass(value) {
+    var colorClass = value <= 2048 ? 'tile-' + value : 'tile-super';
+    var lenClass = value >= 1024 ? ' n2048-tile--4d' : (value >= 128 ? ' n2048-tile--3d' : '');
+    return 'n2048-tile ' + colorClass + lenClass;
+  }
+
+  function positionTileEl(tile, metrics) {
+    var x = tile.c * (metrics.cell + metrics.gap);
+    var y = tile.r * (metrics.cell + metrics.gap);
+    tile.el.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px, 0)';
+  }
+
+  function createTileEl(tile, metrics) {
+    var el = document.createElement('div');
+    el.className = tileClass(tile.value) + (tile.isNew ? ' is-new' : '') + (tile.isMerged ? ' is-merged' : '');
+    el.innerHTML = '<div class="n2048-tile__face">' + tile.value + '</div>';
+    tile.el = el;
+    positionTileEl(tile, metrics);
+    return el;
+  }
+
+  function repositionAllTiles() {
+    var metrics = getMetrics();
+    for (var i = 0; i < state.tiles.length; i++) {
+      if (state.tiles[i].el) {
+        positionTileEl(state.tiles[i], metrics);
+      }
+    }
+  }
+
+  function renderFreshBoard() {
+    elTileLayer.innerHTML = '';
+    var metrics = getMetrics();
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < state.tiles.length; i++) {
+      frag.appendChild(createTileEl(state.tiles[i], metrics));
+    }
+    elTileLayer.appendChild(frag);
+  }
+
+  function showScorePopup(points) {
+    if (points <= 0) return;
+    var pop = document.createElement('span');
+    pop.className = 'n2048-score-pop';
+    pop.textContent = '+' + points.toLocaleString('vi-VN');
+    elScoreBox.appendChild(pop);
+    pop.addEventListener('animationend', function () {
+      if (pop.parentNode) pop.parentNode.removeChild(pop);
+    });
+  }
+
+  function updateHUD() {
+    elScore.textContent = state.score.toLocaleString('vi-VN');
+    var best = Storage ? Math.max(Storage.getHighScore(GAME_ID), state.score) : state.score;
+    elBest.textContent = best.toLocaleString('vi-VN');
+    elMaxTile.textContent = String(state.maxTile);
+    elGoalText.innerHTML = state.won2048
+      ? 'Chế độ <strong>Vô tận</strong> · Đã đạt 2048!'
+      : 'Mục tiêu: ghép tới ô <strong>2048</strong>';
+    elBtnUndo.disabled = state.gameOver || state.undoStack.length === 0 || state.moving;
+  }
+
+  // ---------- Board Grid Logic ----------
+  function buildGridMatrix() {
+    var grid = [];
+    for (var r = 0; r < SIZE; r++) {
+      grid.push([null, null, null, null]);
+    }
+    for (var i = 0; i < state.tiles.length; i++) {
+      var t = state.tiles[i];
+      grid[t.r][t.c] = t;
+    }
+    return grid;
+  }
+
+  function getEmptyCells(grid) {
+    var empty = [];
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        if (!grid[r][c]) empty.push({ r: r, c: c });
+      }
+    }
+    return empty;
+  }
+
+  function spawnRandomTile() {
+    var grid = buildGridMatrix();
+    var empty = getEmptyCells(grid);
+    if (empty.length === 0) return null;
+
+    var spot = empty[(Math.random() * empty.length) | 0];
+    var value = Math.random() < 0.9 ? 2 : 4;
+    var tile = {
+      id: state.nextId++,
+      r: spot.r,
+      c: spot.c,
+      value: value,
+      isNew: true,
+      isMerged: false,
+      el: null
+    };
+    state.tiles.push(tile);
+    var metrics = getMetrics();
+    elTileLayer.appendChild(createTileEl(tile, metrics));
+    return tile;
+  }
+
+  function canMoveAny() {
+    var grid = buildGridMatrix();
+    if (getEmptyCells(grid).length > 0) return true;
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        var cur = grid[r][c].value;
+        if (r + 1 < SIZE && grid[r + 1][c].value === cur) return true;
+        if (c + 1 < SIZE && grid[r][c + 1].value === cur) return true;
+      }
+    }
+    return false;
+  }
+
+  var VECTORS = {
+    up:    { dr: -1, dc: 0 },
+    down:  { dr: 1,  dc: 0 },
+    left:  { dr: 0,  dc: -1 },
+    right: { dr: 0,  dc: 1 }
+  };
+
+  function move(direction) {
+    if (state.gameOver || state.moving) return;
+    if (state.won2048 && !state.keepPlaying) return;
+    var vec = VECTORS[direction];
+    if (!vec) return;
+
+    var grid = buildGridMatrix();
+    var snapshot = {
+      score: state.score,
+      maxTile: state.maxTile,
+      won2048: state.won2048,
+      keepPlaying: state.keepPlaying,
+      tiles: state.tiles.map(function (t) {
+        return { r: t.r, c: t.c, value: t.value };
+      })
+    };
+
+    var rows = [0, 1, 2, 3];
+    var cols = [0, 1, 2, 3];
+    if (vec.dr === 1) rows.reverse();
+    if (vec.dc === 1) cols.reverse();
+
+    var moved = false;
+    var gainedScore = 0;
+    var mergeCount = 0;
+    var reached2048Now = false;
+    var mergedFlags = {}; // 'r,c' -> true để mỗi ô chỉ merge 1 lần/lượt
+    var newTiles = [];
+    var removedEls = [];
+    var metrics = getMetrics();
+
+    rows.forEach(function (r) {
+      cols.forEach(function (c) {
+        var tile = grid[r][c];
+        if (!tile) return;
+
+        var prevR = r;
+        var prevC = c;
+        var nextR = r + vec.dr;
+        var nextC = c + vec.dc;
+
+        while (nextR >= 0 && nextR < SIZE && nextC >= 0 && nextC < SIZE && !grid[nextR][nextC]) {
+          prevR = nextR;
+          prevC = nextC;
+          nextR += vec.dr;
+          nextC += vec.dc;
+        }
+
+        var canMerge =
+          nextR >= 0 && nextR < SIZE &&
+          nextC >= 0 && nextC < SIZE &&
+          grid[nextR][nextC] &&
+          grid[nextR][nextC].value === tile.value &&
+          !mergedFlags[nextR + ',' + nextC];
+
+        if (canMerge) {
+          var targetTile = grid[nextR][nextC];
+          var newVal = tile.value * 2;
+          mergedFlags[nextR + ',' + nextC] = true;
+          grid[r][c] = null;
+
+          // Trượt ô đang di chuyển về đúng ô đích trước khi xóa
+          tile.r = nextR;
+          tile.c = nextC;
+          tile.el.classList.add('is-removing');
+          positionTileEl(tile, metrics);
+          removedEls.push(tile.el);
+          removedEls.push(targetTile.el);
+
+          var mergedTile = {
+            id: state.nextId++,
+            r: nextR,
+            c: nextC,
+            value: newVal,
+            isNew: false,
+            isMerged: true,
+            el: null
+          };
+          grid[nextR][nextC] = mergedTile;
+          newTiles.push(mergedTile);
+
+          gainedScore += newVal;
+          mergeCount += 1;
+          if (newVal > state.maxTile) state.maxTile = newVal;
+          if (newVal === 2048 && !state.won2048) {
+            state.won2048 = true;
+            reached2048Now = true;
+          }
+          moved = true;
+        } else {
+          grid[r][c] = null;
+          grid[prevR][prevC] = tile;
+          if (prevR !== r || prevC !== c) {
+            moved = true;
+            tile.r = prevR;
+            tile.c = prevC;
+            positionTileEl(tile, metrics);
+          }
+        }
+      });
+    });
+
+    if (!moved) return;
+
+    state.undoStack.push(snapshot);
+    if (state.undoStack.length > MAX_UNDO) {
+      state.undoStack.shift();
+    }
+
+    state.moving = true;
+    state.score += gainedScore;
+
+    // Thu thập lại các tile còn tồn tại sau lượt trượt
+    var nextTileList = [];
+    for (var rr = 0; rr < SIZE; rr++) {
+      for (var cc = 0; cc < SIZE; cc++) {
+        var cellTile = grid[rr][cc];
+        if (cellTile && !cellTile.isMerged) {
+          cellTile.isNew = false;
+          cellTile.isMerged = false;
+          if (cellTile.el) cellTile.el.classList.remove('is-new', 'is-merged');
+          nextTileList.push(cellTile);
+        }
+      }
+    }
+
+    if (mergeCount > 0) {
+      showScorePopup(gainedScore);
+      if (AudioFX && typeof AudioFX.playMatch === 'function') {
+        AudioFX.playMatch(Math.min(6, mergeCount - 1));
+      }
+    } else if (AudioFX && typeof AudioFX.playMove === 'function') {
+      AudioFX.playMove();
+    }
+
+    // Lưu kỷ lục trực tiếp khi vượt điểm cao
+    if (Storage && typeof Storage.setHighScore === 'function') {
+      Storage.setHighScore(GAME_ID, state.score);
+    }
+
+    if (state.moveTimeoutId !== null) clearTimeout(state.moveTimeoutId);
+    state.moveTimeoutId = setTimeout(function () {
+      state.moveTimeoutId = null;
+      for (var i = 0; i < removedEls.length; i++) {
+        if (removedEls[i] && removedEls[i].parentNode) {
+          removedEls[i].parentNode.removeChild(removedEls[i]);
+        }
+      }
+
+      var curMetrics = getMetrics();
+      for (var j = 0; j < newTiles.length; j++) {
+        elTileLayer.appendChild(createTileEl(newTiles[j], curMetrics));
+        nextTileList.push(newTiles[j]);
+      }
+      state.tiles = nextTileList;
+
+      spawnRandomTile();
+      state.moving = false;
+      saveRunState();
+      updateHUD();
+
+      if (reached2048Now) {
+        if (Storage && typeof Storage.recordGameResult === 'function') {
+          Storage.recordGameResult(GAME_ID, { won: true, score: state.score });
+        }
+        if (AudioFX) AudioFX.playWin();
+        launchConfetti();
+        showModal('win');
+        return;
+      }
+
+      if (!canMoveAny()) {
+        state.gameOver = true;
+        saveRunState();
+        if (Storage) {
+          if (!state.won2048) {
+            Storage.recordGameResult(GAME_ID, { won: false, score: state.score });
+          } else {
+            Storage.setHighScore(GAME_ID, state.score);
+          }
+        }
+        if (AudioFX) AudioFX.playLose();
+        updateHUD();
+        showModal('gameover');
+      }
+    }, 125);
+  }
+
+  // ---------- Undo & Restart ----------
+  function undoMove() {
+    if (state.gameOver || state.moving || state.undoStack.length === 0) return;
+    var snap = state.undoStack.pop();
+    state.score = snap.score;
+    state.maxTile = snap.maxTile;
+    state.won2048 = snap.won2048;
+    state.keepPlaying = snap.keepPlaying;
+    state.tiles = snap.tiles.map(function (t) {
+      return {
+        id: state.nextId++,
+        r: t.r,
+        c: t.c,
+        value: t.value,
+        isNew: false,
+        isMerged: false,
+        el: null
+      };
+    });
+
+    if (AudioFX) AudioFX.playClick();
+    renderFreshBoard();
+    saveRunState();
+    updateHUD();
+  }
+
+  function showModal(kind) {
+    var best = Storage ? Math.max(Storage.getHighScore(GAME_ID), state.score) : state.score;
+    var wins = Storage ? Storage.getWins(GAME_ID) : 0;
+
+    if (kind === 'win') {
+      elModal.style.setProperty('--res-accent', '#a855f7');
+      elModal.style.setProperty('--res-accent-rgb', '168, 85, 247');
+      elModalBadge.textContent = 'ĐẠT MỐC 2048';
+      elModalTitle.textContent = 'Chinh phục 2048 Neon!';
+      elModalSub.textContent = 'Bạn có thể tiếp tục chế độ vô tận để phá kỷ lục cao hơn.';
+      elModalSecondary.textContent = 'Chơi lại';
+      elModalPrimary.textContent = 'Tiếp tục vô tận';
+      elModalPrimary.setAttribute('data-action', 'continue');
+      elModalSecondary.setAttribute('data-action', 'restart');
+    } else {
+      elModal.style.setProperty('--res-accent', '#fb7185');
+      elModal.style.setProperty('--res-accent-rgb', '251, 113, 133');
+      elModalBadge.textContent = 'HẾT NƯỚC ĐI';
+      elModalTitle.textContent = state.won2048 ? 'Hành trình tuyệt vời!' : 'Chưa thể tiến xa hơn!';
+      elModalSub.textContent = 'Không còn ô trống hoặc cặp số giống nhau nào liền kề.';
+      elModalSecondary.textContent = 'Xem bàn cờ';
+      elModalPrimary.textContent = 'Chơi lại';
+      elModalPrimary.setAttribute('data-action', 'restart');
+      elModalSecondary.setAttribute('data-action', 'inspect');
+    }
+
+    elModalScore.textContent = state.score.toLocaleString('vi-VN');
+    elModalBest.textContent = best.toLocaleString('vi-VN');
+    elModalMax.textContent = String(state.maxTile);
+    elModalWins.textContent = wins.toLocaleString('vi-VN');
+    elOverlay.hidden = false;
+  }
+
+  function startNewGame(playSound) {
+    if (playSound && AudioFX) AudioFX.playClick();
+    if (state.moveTimeoutId !== null) {
+      clearTimeout(state.moveTimeoutId);
+      state.moveTimeoutId = null;
+    }
+    stopConfetti();
+    elOverlay.hidden = true;
+
+    state.tiles = [];
+    state.score = 0;
+    state.maxTile = 2;
+    state.won2048 = false;
+    state.keepPlaying = false;
+    state.gameOver = false;
+    state.moving = false;
+    state.undoStack = [];
+    elTileLayer.innerHTML = '';
+
+    spawnRandomTile();
+    spawnRandomTile();
+    saveRunState();
+    updateHUD();
+  }
+
+  // ---------- Event Binding ----------
+  function bindEvents() {
+    document.addEventListener('keydown', function (event) {
+      if (state.moving) return;
+      var k = event.key;
+
+      if ((event.ctrlKey || event.metaKey) && k.toLowerCase() === 'z') {
+        event.preventDefault();
+        undoMove();
+        return;
+      }
+
+      if (elOverlay && !elOverlay.hidden) return;
+
+      if (k === 'ArrowUp' || k === 'w' || k === 'W')    { event.preventDefault(); move('up'); }
+      if (k === 'ArrowDown' || k === 's' || k === 'S')  { event.preventDefault(); move('down'); }
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A')  { event.preventDefault(); move('left'); }
+      if (k === 'ArrowRight' || k === 'd' || k === 'D') { event.preventDefault(); move('right'); }
+    });
+
+    // Touch / Pointer swipe directly on board
+    elBoardShell.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0 && event.pointerType === 'mouse') return;
+      state.touchActive = true;
+      state.touchStartX = event.clientX;
+      state.touchStartY = event.clientY;
+    });
+
+    elBoardShell.addEventListener('pointerup', function (event) {
+      if (!state.touchActive) return;
+      state.touchActive = false;
+      var dx = event.clientX - state.touchStartX;
+      var dy = event.clientY - state.touchStartY;
+      var minSwipe = 28;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < minSwipe) return;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        move(dx > 0 ? 'right' : 'left');
+      } else {
+        move(dy > 0 ? 'down' : 'up');
+      }
+    });
+
+    elBoardShell.addEventListener('pointercancel', function () {
+      state.touchActive = false;
+    });
+
+    // On-screen D-pad
+    document.querySelectorAll('[data-dir]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        move(btn.getAttribute('data-dir'));
+      });
+    });
+
+    elBtnUndo.addEventListener('click', undoMove);
+    elBtnNew.addEventListener('click', function () { startNewGame(true); });
+
+    elModalPrimary.addEventListener('click', function () {
+      var act = elModalPrimary.getAttribute('data-action');
+      if (act === 'continue') {
+        if (AudioFX) AudioFX.playClick();
+        state.keepPlaying = true;
+        elOverlay.hidden = true;
+        saveRunState();
+        updateHUD();
+      } else {
+        startNewGame(true);
+      }
+    });
+
+    elModalSecondary.addEventListener('click', function () {
+      var act = elModalSecondary.getAttribute('data-action');
+      if (act === 'inspect') {
+        if (AudioFX) AudioFX.playClick();
+        elOverlay.hidden = true;
+      } else {
+        startNewGame(true);
+      }
+    });
+
+    window.addEventListener('resize', repositionAllTiles);
+    window.addEventListener('mindarena:statschange', updateHUD);
+
+    document.addEventListener('pointerdown', function unlockOnce() {
+      if (AudioFX) AudioFX.unlock();
+      document.removeEventListener('pointerdown', unlockOnce);
+    }, { passive: true });
+  }
+
+  // ---------- Init ----------
+  function init() {
+    bindEvents();
+
+    var saved = loadRunState();
+    if (saved) {
+      state.score = Number(saved.score) || 0;
+      state.maxTile = Number(saved.maxTile) || 2;
+      state.won2048 = Boolean(saved.won2048);
+      state.keepPlaying = Boolean(saved.keepPlaying);
+      state.tiles = saved.tiles.map(function (t) {
+        return {
+          id: state.nextId++,
+          r: t.r,
+          c: t.c,
+          value: t.value,
+          isNew: false,
+          isMerged: false,
+          el: null
+        };
+      });
+      renderFreshBoard();
+      updateHUD();
+      if (!canMoveAny()) {
+        state.gameOver = true;
+        showModal('gameover');
+      }
+    } else {
+      startNewGame(false);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

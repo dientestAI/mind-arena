@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="Nối Từ Tiếng Việt đấu với AI thông minh tại MIND ARENA." />
+  <title>Nối Từ Tiếng Việt — MIND ARENA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../../shared/theme.css" />
+
+  <style>
+    :root {
+      --nt-cyan: #22d3ee;
+      --nt-cyan-rgb: 34, 211, 238;
+      --nt-violet: #c084fc;
+      --nt-violet-rgb: 192, 132, 252;
+      --nt-pink: #ec4899;
+      --nt-pink-rgb: 236, 72, 153;
+      --nt-amber: #fbbf24;
+      --nt-amber-rgb: 251, 191, 36;
+      --nt-red: #fb7185;
+      --nt-red-rgb: 251, 113, 133;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .nt-layout {
+      max-width: 960px;
+      margin: 0 auto;
+      min-height: calc(100dvh - 66px);
+      padding: 0.9rem 1rem calc(1.1rem + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    /* ---------- Top Metrics Ribbon ---------- */
+    .nt-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.55rem;
+      padding: 0.65rem 0.8rem;
+      border-radius: 18px;
+    }
+
+    .nt-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.35rem 0.4rem;
+      border-radius: 12px;
+      background: rgba(7, 11, 22, 0.56);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      text-align: center;
+    }
+
+    .nt-metric__label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--text-muted);
+    }
+
+    .nt-metric__val {
+      margin-top: 0.12rem;
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nt-metric__val--cyan { color: #67e8f9; }
+    .nt-metric__val--amber { color: #fcd34d; }
+    .nt-metric__val--violet { color: #d8b4fe; }
+
+    /* ---------- Word Chain Stream ---------- */
+    .nt-chain-panel {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 155px;
+      max-height: 290px;
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      overflow: hidden;
+    }
+
+    .nt-chain-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .nt-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .nt-legend__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .nt-legend__dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .nt-chain-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 0.9rem 1rem 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      align-items: center;
+      gap: 0.5rem 0.42rem;
+      scroll-behavior: smooth;
+    }
+
+    .nt-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      padding: 0.44rem 0.76rem;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(15, 23, 42, 0.66);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      animation: ntChipIn 0.34s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes ntChipIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.92); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .nt-chip--start {
+      border-color: rgba(129, 140, 248, 0.45);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(15, 23, 42, 0.72));
+    }
+
+    .nt-chip--player {
+      border-color: rgba(var(--nt-cyan-rgb), 0.62);
+      background: linear-gradient(135deg, rgba(var(--nt-cyan-rgb), 0.18), rgba(15, 23, 42, 0.74));
+      box-shadow: 0 0 18px -8px rgba(var(--nt-cyan-rgb), 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .nt-chip--ai {
+      border-color: rgba(var(--nt-violet-rgb), 0.62);
+      background: linear-gradient(135deg, rgba(var(--nt-pink-rgb), 0.18), rgba(var(--nt-violet-rgb), 0.18), rgba(15, 23, 42, 0.74));
+      box-shadow: 0 0 18px -8px rgba(var(--nt-pink-rgb), 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .nt-chip.is-latest {
+      transform: scale(1.03);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.18),
+        0 0 24px -6px rgba(var(--nt-cyan-rgb), 0.8);
+    }
+
+    .nt-chip--ai.is-latest {
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.18),
+        0 0 24px -6px rgba(var(--nt-pink-rgb), 0.8);
+    }
+
+    .nt-chip__tag {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.1rem 0.36rem;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .nt-chip--start .nt-chip__tag { background: rgba(129, 140, 248, 0.22); color: #c7d2fe; }
+    .nt-chip--player .nt-chip__tag { background: rgba(var(--nt-cyan-rgb), 0.22); color: #a5f3fc; }
+    .nt-chip--ai .nt-chip__tag { background: rgba(var(--nt-pink-rgb), 0.22); color: #fbcfe8; }
+
+    .nt-chip__link-syl {
+      color: #fde68a;
+    }
+
+    .nt-arrow {
+      color: rgba(148, 163, 184, 0.55);
+      font-size: 0.8rem;
+      user-select: none;
+    }
+
+    /* ---------- Center Spotlight Current Word ---------- */
+    .nt-spotlight {
+      position: relative;
+      padding: clamp(1.15rem, 3vw, 1.85rem) 1.25rem;
+      border-radius: 26px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      background:
+        radial-gradient(ellipse 80% 70% at 50% 0%, rgba(var(--nt-cyan-rgb), 0.14), transparent 68%),
+        linear-gradient(155deg, rgba(20, 30, 54, 0.72) 0%, rgba(9, 14, 26, 0.84) 100%);
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid rgba(var(--nt-cyan-rgb), 0.3);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 24px 54px -24px rgba(2, 6, 23, 0.96),
+        0 0 46px -22px rgba(var(--nt-cyan-rgb), 0.45);
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .nt-spotlight.is-ai-turn {
+      background:
+        radial-gradient(ellipse 80% 70% at 50% 0%, rgba(var(--nt-pink-rgb), 0.16), transparent 68%),
+        linear-gradient(155deg, rgba(30, 22, 54, 0.74) 0%, rgba(9, 14, 26, 0.84) 100%);
+      border-color: rgba(var(--nt-violet-rgb), 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 24px 54px -24px rgba(2, 6, 23, 0.96),
+        0 0 46px -22px rgba(var(--nt-pink-rgb), 0.48);
+    }
+
+    .nt-turn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.28rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(var(--nt-cyan-rgb), 0.14);
+      border: 1px solid rgba(var(--nt-cyan-rgb), 0.38);
+      color: #a5f3fc;
+    }
+
+    .nt-spotlight.is-ai-turn .nt-turn-pill {
+      background: rgba(var(--nt-pink-rgb), 0.16);
+      border-color: rgba(var(--nt-pink-rgb), 0.42);
+      color: #fbcfe8;
+    }
+
+    .nt-ai-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: ntPulseDot 1s ease-in-out infinite;
+    }
+    .nt-ai-dot:nth-child(2) { animation-delay: 0.15s; }
+    .nt-ai-dot:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes ntPulseDot {
+      0%, 80%, 100% { opacity: 0.28; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .nt-current-word {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem 0.55rem;
+      font-family: var(--font-sans);
+      font-size: clamp(1.75rem, 6vw, 2.95rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      color: #f8fafc;
+    }
+
+    .nt-current-word.is-updating {
+      animation: ntWordPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes ntWordPop {
+      0%   { opacity: 0.35; transform: scale(0.88) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .nt-syl-last {
+      position: relative;
+      display: inline-block;
+      padding: 0.06em 0.36em 0.1em;
+      border-radius: 14px;
+      color: #06131f;
+      background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 55%, #38bdf8 100%);
+      box-shadow:
+        0 0 28px -4px rgba(var(--nt-cyan-rgb), 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .nt-spotlight.is-ai-turn .nt-syl-last {
+      color: #1f0520;
+      background: linear-gradient(135deg, #f5d0fe 0%, #c084fc 50%, #f472b6 100%);
+      box-shadow:
+        0 0 28px -4px rgba(var(--nt-pink-rgb), 0.8),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .nt-prompt-hint {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .nt-prompt-hint strong {
+      color: #a5f3fc;
+      font-weight: 700;
+    }
+
+    /* Glowing Floating Combo Badge */
+    .nt-combo-badge {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      z-index: 15;
+      transform: translate(-50%, 6px) scale(0.7);
+      padding: 0.34rem 1rem;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #0b0f19;
+      background: linear-gradient(135deg, #fde68a 0%, #f59e0b 45%, #ec4899 100%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 0 28px rgba(251, 191, 36, 0.85),
+        0 0 44px rgba(236, 72, 153, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .nt-combo-badge.is-show {
+      animation: ntComboPop 1.35s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes ntComboPop {
+      0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.65); }
+      14%  { opacity: 1; transform: translate(-50%, -8px) scale(1.14); }
+      28%  { transform: translate(-50%, -4px) scale(1); }
+      74%  { opacity: 1; transform: translate(-50%, -10px) scale(1.02); }
+      100% { opacity: 0; transform: translate(-50%, -26px) scale(0.92); }
+    }
+
+    /* ---------- Bottom Input Dock + 15s Timer ---------- */
+    .nt-dock {
+      position: relative;
+      padding: 0.95rem 1rem 0.9rem;
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 0.68rem;
+    }
+
+    .nt-dock.is-danger {
+      border-color: rgba(var(--nt-red-rgb), 0.72);
+      box-shadow: 0 0 32px -10px rgba(var(--nt-red-rgb), 0.68);
+      animation: ntDangerShake 0.42s ease-in-out infinite;
+    }
+
+    @keyframes ntDangerShake {
+      0%, 100% { transform: translateX(0); }
+      25%      { transform: translateX(-3px); }
+      75%      { transform: translateX(3px); }
+    }
+
+    .nt-dock.is-input-error {
+      animation: ntErrorShake 0.36s ease;
+      border-color: rgba(var(--nt-red-rgb), 0.8);
+    }
+
+    @keyframes ntErrorShake {
+      0%, 100% { transform: translateX(0); }
+      18%      { transform: translateX(-7px); }
+      38%      { transform: translateX(6px); }
+      58%      { transform: translateX(-5px); }
+      78%      { transform: translateX(3px); }
+    }
+
+    /* Smooth 15s Countdown Bar across top edge of dock */
+    .nt-timer-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(148, 163, 184, 0.14);
+    }
+
+    .nt-timer-fill {
+      height: 100%;
+      width: 100%;
+      transform-origin: left center;
+      background: linear-gradient(90deg, #06b6d4, #22d3ee, #a855f7);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.75);
+      transition: background 0.25s ease;
+    }
+
+    .nt-timer-fill.is-warning {
+      background: linear-gradient(90deg, #f59e0b, #fde047);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.8);
+    }
+
+    .nt-timer-fill.is-danger {
+      background: linear-gradient(90deg, #e11d48, #fb7185);
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.95);
+    }
+
+    .nt-feedback-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      min-height: 24px;
+    }
+
+    .nt-feedback {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .nt-feedback.is-error { color: #fda4af; }
+    .nt-feedback.is-ok { color: #6ee7b7; }
+    .nt-feedback.is-info { color: #fde68a; }
+
+    .nt-timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.32rem;
+      padding: 0.2rem 0.62rem;
+      border-radius: 999px;
+      background: rgba(7, 11, 22, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #67e8f9;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nt-timer-badge.is-warning { color: #fcd34d; border-color: rgba(251, 191, 36, 0.5); }
+    .nt-timer-badge.is-danger { color: #fda4af; border-color: rgba(244, 63, 94, 0.7); }
+
+    .nt-input-form {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .nt-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 50px;
+      padding: 0 1.05rem;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(7, 11, 22, 0.78);
+      color: #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .nt-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .nt-input:focus {
+      border-color: rgba(var(--nt-cyan-rgb), 0.72);
+      box-shadow: 0 0 0 3px rgba(var(--nt-cyan-rgb), 0.16), 0 0 22px -6px rgba(var(--nt-cyan-rgb), 0.45);
+      background: rgba(10, 16, 30, 0.92);
+    }
+
+    .nt-input:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .nt-submit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      height: 50px;
+      padding: 0 1.35rem;
+      border-radius: 14px;
+      border: 1px solid rgba(165, 243, 252, 0.6);
+      background: linear-gradient(135deg, #22d3ee 0%, #3b82f6 100%);
+      color: #04131f;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px -10px rgba(34, 211, 238, 0.75);
+      transition: transform 0.16s var(--ease-spring), filter 0.2s ease, opacity 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nt-submit-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .nt-submit-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .nt-submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Action Pills Row */
+    .nt-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .nt-action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .nt-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      height: 36px;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s var(--ease-spring), opacity 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .nt-pill-btn:hover:not(:disabled) {
+      background: rgba(30, 41, 69, 0.88);
+      border-color: rgba(148, 163, 184, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .nt-pill-btn:active:not(:disabled) { transform: scale(0.96); }
+    .nt-pill-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .nt-pill-btn--hint {
+      border-color: rgba(var(--nt-amber-rgb), 0.36);
+      color: #fde68a;
+    }
+    .nt-pill-btn--hint:hover:not(:disabled) {
+      border-color: rgba(var(--nt-amber-rgb), 0.72);
+      background: rgba(var(--nt-amber-rgb), 0.14);
+    }
+
+    .nt-pill-btn--danger {
+      border-color: rgba(var(--nt-red-rgb), 0.3);
+      color: #fda4af;
+    }
+    .nt-pill-btn--danger:hover:not(:disabled) {
+      border-color: rgba(var(--nt-red-rgb), 0.65);
+      background: rgba(var(--nt-red-rgb), 0.14);
+    }
+
+    .nt-pill-count {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 0.08rem 0.38rem;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+    }
+
+    /* ---------- Result Modal ---------- */
+    .nt-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(5, 9, 19, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+
+    .nt-overlay[hidden] { display: none; }
+
+    .nt-modal {
+      --res-accent: #22d3ee;
+      --res-accent-rgb: 34, 211, 238;
+
+      width: 100%;
+      max-width: 400px;
+      padding: 1.85rem 1.5rem 1.5rem;
+      border-radius: 26px;
+      text-align: center;
+      background: linear-gradient(155deg, rgba(19, 28, 52, 0.94) 0%, rgba(9, 14, 26, 0.97) 100%);
+      border: 1px solid rgba(var(--res-accent-rgb), 0.48);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 30px 70px -22px rgba(0, 0, 0, 0.95),
+        0 0 60px -20px rgba(var(--res-accent-rgb), 0.52);
+      animation: ntModalPop 0.36s var(--ease-out-expo) forwards;
+    }
+
+    @keyframes ntModalPop {
+      from { opacity: 0; transform: translateY(18px) scale(0.94); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .nt-modal__badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      background: rgba(var(--res-accent-rgb), 0.16);
+      color: var(--res-accent);
+      border: 1px solid rgba(var(--res-accent-rgb), 0.4);
+    }
+
+    .nt-modal__stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-top: 1.15rem;
+      padding: 0.78rem;
+      border-radius: 15px;
+      background: rgba(7, 11, 22, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .nt-modal__stats span { display: block; font-size: 0.68rem; color: var(--text-muted); }
+    .nt-modal__stats strong { display: block; margin-top: 0.16rem; font-family: var(--font-mono); font-size: 1rem; color: #f8fafc; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 600px) {
+      .nt-layout {
+        padding: 0.65rem 0.65rem calc(0.85rem + env(safe-area-inset-bottom));
+        gap: 0.65rem;
+      }
+
+      .nt-metrics {
+        gap: 0.38rem;
+        padding: 0.52rem 0.55rem;
+        border-radius: 15px;
+      }
+
+      .nt-metric__label { font-size: 0.56rem; letter-spacing: 0.06em; }
+      .nt-metric__val { font-size: 0.88rem; }
+
+      .nt-chain-panel {
+        min-height: 120px;
+        max-height: 220px;
+        border-radius: 18px;
+      }
+
+      .nt-chain-scroll { padding: 0.7rem 0.75rem; }
+      .nt-chip { padding: 0.36rem 0.62rem; font-size: 0.8rem; border-radius: 11px; }
+
+      .nt-spotlight { border-radius: 20px; padding: 1rem 0.9rem; }
+      .nt-dock { padding: 0.82rem 0.78rem 0.78rem; border-radius: 18px; }
+      .nt-input { height: 46px; font-size: 0.95rem; }
+      .nt-submit-btn { height: 46px; padding: 0 1rem; font-size: 0.86rem; }
+      .nt-pill-btn { padding: 0 0.7rem; font-size: 0.74rem; height: 34px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nt-dock.is-danger,
+      .nt-dock.is-input-error,
+      .nt-combo-badge.is-show,
+      .nt-current-word.is-updating,
+      .nt-chip {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-white">
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--purple"></div>
+    <div class="ambient-orb ambient-orb--cyan"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subpage Header -->
+  <div
+    id="mind-arena-header"
+    data-game-id="noitu"
+    data-game-title="Nối Từ Tiếng Việt"
+    data-game-accent="#22d3ee"
+    data-score-format="streak"
+    data-home-path="../../index.html"
+  ></div>
+
+  <main class="nt-layout relative z-10">
+    <!-- Metrics Ribbon -->
+    <section class="nt-metrics glass-panel" aria-label="Thống kê ván đấu">
+      <div class="nt-metric">
+        <span class="nt-metric__label">Chuỗi hiện tại</span>
+        <strong id="nt-streak" class="nt-metric__val nt-metric__val--cyan">0</strong>
+      </div>
+      <div class="nt-metric">
+        <span class="nt-metric__label">Kỷ lục chuỗi</span>
+        <strong id="nt-best" class="nt-metric__val nt-metric__val--amber">0</strong>
+      </div>
+      <div class="nt-metric">
+        <span class="nt-metric__label">Từ đã nối</span>
+        <strong id="nt-total-used" class="nt-metric__val">1</strong>
+      </div>
+      <div class="nt-metric">
+        <span class="nt-metric__label">Từ điển</span>
+        <strong id="nt-dict-size" class="nt-metric__val nt-metric__val--violet">—</strong>
+      </div>
+    </section>
+
+    <!-- Word Chain Flow -->
+    <section class="nt-chain-panel glass-panel" aria-label="Dòng chảy các từ đã nối">
+      <div class="nt-chain-header">
+        <span class="font-semibold uppercase tracking-wider text-slate-400">Dòng chảy nối từ</span>
+        <div class="nt-legend">
+          <span class="nt-legend__item text-cyan-300">
+            <span class="nt-legend__dot bg-cyan-400 shadow-[0_0_8px_#22d3ee]"></span>Bạn
+          </span>
+          <span class="nt-legend__item text-fuchsia-300">
+            <span class="nt-legend__dot bg-purple-400 shadow-[0_0_8px_#c084fc]"></span>AI
+          </span>
+        </div>
+      </div>
+      <div id="nt-chain-scroll" class="nt-chain-scroll" role="log" aria-live="polite"></div>
+    </section>
+
+    <!-- Center Spotlight Current Word -->
+    <section id="nt-spotlight" class="nt-spotlight" aria-label="Từ hiện tại cần nối tiếp">
+      <div id="nt-combo-badge" class="nt-combo-badge" aria-live="polite">COMBO ×5!</div>
+
+      <div id="nt-turn-pill" class="nt-turn-pill">
+        <span id="nt-turn-text">Lượt của bạn</span>
+        <span id="nt-ai-dots" class="inline-flex items-center gap-1" hidden>
+          <span class="nt-ai-dot"></span>
+          <span class="nt-ai-dot"></span>
+          <span class="nt-ai-dot"></span>
+        </span>
+      </div>
+
+      <div id="nt-current-word" class="nt-current-word" aria-live="polite">
+        <span id="nt-word-first">Đang</span>
+        <span id="nt-word-last" class="nt-syl-last">tải</span>
+      </div>
+
+      <p id="nt-prompt-hint" class="nt-prompt-hint">
+        Đang chuẩn bị bộ từ điển tiếng Việt...
+      </p>
+    </section>
+
+    <!-- Bottom Input Dock + 15s Timer -->
+    <section id="nt-dock" class="nt-dock glass-panel" aria-label="Nhập từ nối tiếp">
+      <div class="nt-timer-track" aria-hidden="true">
+        <div id="nt-timer-fill" class="nt-timer-fill"></div>
+      </div>
+
+      <div class="nt-feedback-row">
+        <span id="nt-feedback" class="nt-feedback" role="alert">Nhập một từ ghép 2 tiếng đúng chính tả tiếng Việt.</span>
+        <span id="nt-timer-badge" class="nt-timer-badge" title="Thời gian còn lại">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15.5 14"></polyline>
+          </svg>
+          <span id="nt-timer-text">15s</span>
+        </span>
+      </div>
+
+      <form id="nt-form" class="nt-input-form" autocomplete="off">
+        <input
+          id="nt-input"
+          type="text"
+          class="nt-input"
+          placeholder="Nhập từ 2 tiếng..."
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="send"
+          disabled
+        />
+        <button id="nt-submit" type="submit" class="nt-submit-btn" disabled>
+          <span>Gửi</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+
+      <div class="nt-actions">
+        <div class="nt-action-group">
+          <button id="btn-hint" type="button" class="nt-pill-btn nt-pill-btn--hint" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18h6"></path>
+              <path d="M10 22h4"></path>
+              <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"></path>
+            </svg>
+            <span>Gợi ý</span>
+            <span id="hint-count" class="nt-pill-count">3/3</span>
+          </button>
+
+          <button id="btn-swap" type="button" class="nt-pill-btn" disabled title="Đổi sang một từ khởi đầu mới">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m16 3 4 4-4 4"></path>
+              <path d="M20 7H4"></path>
+              <path d="m8 21-4-4 4-4"></path>
+              <path d="M4 17h16"></path>
+            </svg>
+            <span>Đổi từ</span>
+          </button>
+        </div>
+
+        <div class="nt-action-group">
+          <button id="btn-surrender" type="button" class="nt-pill-btn nt-pill-btn--danger" disabled>
+            <span>Đầu hàng</span>
+          </button>
+
+          <button id="btn-restart" type="button" class="nt-pill-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Chơi lại</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Helpful notice only shown if ES module blocked over file:// -->
+    <div id="file-protocol-tip" hidden class="glass-panel rounded-2xl border border-amber-400/40 px-4 py-3 text-xs leading-relaxed text-amber-200">
+      <strong>Lưu ý mở file:</strong> Vì <code>dictionary.js</code> dùng chuẩn ES Module (<code>export const DICTIONARY</code>),
+      trình duyệt chặn <code>import</code> khi mở trực tiếp bằng đường dẫn <code>file://</code>.
+      Hãy mở thư mục bằng <strong>VS Code Live Server</strong> hoặc local HTTP server (<code>localhost</code>) để nạp từ điển mượt mà.
+    </div>
+  </main>
+
+  <!-- Result Modal -->
+  <div id="nt-overlay" class="nt-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="nt-modal-title">
+    <div id="nt-modal" class="nt-modal">
+      <span id="nt-modal-badge" class="nt-modal__badge">CHIẾN THẮNG</span>
+      <h2 id="nt-modal-title" class="font-display mt-3 text-2xl font-bold text-white">AI hết từ nối!</h2>
+      <p id="nt-modal-sub" class="mt-1.5 text-sm text-slate-400">Bạn đã dồn AI vào thế bí cực đỉnh.</p>
+
+      <div class="nt-modal__stats">
+        <div>
+          <span>Chuỗi bạn nối</span>
+          <strong id="nt-modal-streak" class="text-cyan-300">0</strong>
+        </div>
+        <div>
+          <span>Kỷ lục chuỗi</span>
+          <strong id="nt-modal-best" class="text-amber-300">0</strong>
+        </div>
+        <div>
+          <span>Tổng từ ván</span>
+          <strong id="nt-modal-total">0</strong>
+        </div>
+      </div>
+
+      <div class="mt-3 flex items-center justify-between rounded-xl border border-slate-800/80 bg-slate-950/50 px-3.5 py-2 text-xs text-slate-400">
+        <span>Phản xạ nhanh nhất: <strong id="nt-modal-fastest" class="font-mono-num text-emerald-300">—</strong></span>
+        <span>Tổng thắng: <strong id="nt-modal-wins" class="font-mono-num text-purple-300">0</strong></span>
+      </div>
+
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button id="nt-modal-inspect" type="button" class="nt-pill-btn" style="height:44px;border-radius:13px;">Xem dòng từ</button>
+        <button id="nt-modal-replay" type="button" class="nt-submit-btn" style="height:44px;width:100%;">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Modules -->
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/header.js"></script>
+
+  <!-- Guard to show a friendly hint if browser blocks ES module imports over file:// -->
+  <script>
+    window.__NOITU_MODULE_LOADED__ = false;
+    setTimeout(function () {
+      if (!window.__NOITU_MODULE_LOADED__ && window.location.protocol === 'file:') {
+        var tip = document.getElementById('file-protocol-tip');
+        var hint = document.getElementById('nt-prompt-hint');
+        if (tip) tip.hidden = false;
+        if (hint) hint.textContent = 'Không thể nạp ES Module dictionary.js qua giao thức file://.';
+      }
+    }, 600);
+  </script>
+
+  <!-- Game ES Module (imports export const DICTIONARY from dictionary.js) -->
+  <script type="module" src="noitu.js"></script>
+</body>
+</html>

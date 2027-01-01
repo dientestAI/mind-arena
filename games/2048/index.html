@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="description" content="2048 Neon với hiệu ứng trượt mượt mà, màu sắc phát sáng và chế độ vô tận tại MIND ARENA." />
+  <title>2048 Neon — MIND ARENA</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../../shared/theme.css" />
+  <link rel="stylesheet" href="neon2048.css" />
+</head>
+<body class="text-slate-100 antialiased selection:bg-purple-500/30 selection:text-white">
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-orb ambient-orb--blue"></div>
+    <div class="ambient-orb ambient-orb--purple"></div>
+    <div class="ambient-orb ambient-orb--cyan"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subpage Header -->
+  <div
+    id="mind-arena-header"
+    data-game-id="2048"
+    data-game-title="2048 Neon"
+    data-game-accent="#a855f7"
+    data-home-path="../../index.html"
+  ></div>
+
+  <main class="n2048-main relative z-10">
+    <!-- HUD Panel -->
+    <section class="n2048-hud glass-panel" aria-label="Điểm số và điều khiển">
+      <div class="n2048-scores">
+        <div id="n2048-score-box" class="n2048-score-box">
+          <span class="n2048-score-box__label">Điểm số</span>
+          <strong id="n2048-score" class="n2048-score-box__val n2048-score-box__val--score">0</strong>
+        </div>
+        <div class="n2048-score-box">
+          <span class="n2048-score-box__label">Kỷ lục</span>
+          <strong id="n2048-best" class="n2048-score-box__val n2048-score-box__val--best">0</strong>
+        </div>
+        <div class="n2048-score-box">
+          <span class="n2048-score-box__label">Ô lớn nhất</span>
+          <strong id="n2048-max" class="n2048-score-box__val n2048-score-box__val--max">2</strong>
+        </div>
+      </div>
+
+      <div class="n2048-controls">
+        <span id="n2048-goal-text" class="n2048-goal-chip">
+          Mục tiêu: ghép tới ô <strong>2048</strong>
+        </span>
+
+        <div class="n2048-btn-group">
+          <button id="btn-undo" type="button" class="n2048-btn" disabled title="Hoàn tác (Ctrl+Z)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14L4 9l5-5"></path>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+            </svg>
+            <span>Undo</span>
+          </button>
+          <button id="btn-new" type="button" class="n2048-btn n2048-btn--primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            <span>Chơi lại</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4x4 Glassmorphism Board -->
+    <section id="n2048-board-shell" class="n2048-board-shell" aria-label="Bàn cờ 2048 Neon 4x4">
+      <div id="n2048-board-inner" class="n2048-board-inner">
+        <div class="n2048-bg-grid" aria-hidden="true">
+          <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
+          <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
+          <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
+          <div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div><div class="n2048-slot"></div>
+        </div>
+        <div id="n2048-tile-layer" class="n2048-tile-layer" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Hint & Subtle On-Screen Directional Controls -->
+    <p class="n2048-hint">
+      Vuốt trên bàn cờ hoặc dùng phím <strong class="text-slate-200">Mũi tên / WASD</strong> · <strong class="text-slate-200">Ctrl+Z</strong> hoàn tác
+    </p>
+
+    <div class="n2048-dpad" role="group" aria-label="Nút điều hướng 4 chiều">
+      <div></div>
+      <button type="button" class="n2048-dpad-btn" data-dir="up" aria-label="Trượt lên">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+      </button>
+      <div></div>
+      <button type="button" class="n2048-dpad-btn" data-dir="left" aria-label="Trượt trái">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button type="button" class="n2048-dpad-btn" data-dir="down" aria-label="Trượt xuống">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button type="button" class="n2048-dpad-btn" data-dir="right" aria-label="Trượt phải">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- Result Modal (2048 Victory / Game Over) -->
+  <div id="n2048-overlay" class="n2048-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="n2048-modal-title">
+    <div id="n2048-modal" class="n2048-modal">
+      <span id="n2048-modal-badge" class="n2048-modal__badge">ĐẠT MỐC 2048</span>
+      <h2 id="n2048-modal-title" class="font-display mt-3 text-2xl font-bold text-white">Chinh phục 2048 Neon!</h2>
+      <p id="n2048-modal-sub" class="mt-1.5 text-sm text-slate-400">Bạn có thể tiếp tục vô tận để lập kỷ lục mới.</p>
+
+      <div class="n2048-modal__stats">
+        <div>
+          <span>Điểm</span>
+          <strong id="n2048-modal-score" class="text-purple-300">0</strong>
+        </div>
+        <div>
+          <span>Kỷ lục</span>
+          <strong id="n2048-modal-best" class="text-amber-300">0</strong>
+        </div>
+        <div>
+          <span>Ô lớn nhất</span>
+          <strong id="n2048-modal-max" class="text-cyan-300">2</strong>
+        </div>
+      </div>
+
+      <p class="mt-3 text-xs text-slate-400">
+        Tổng số lần đạt 2048: <strong id="n2048-modal-wins" class="font-mono-num text-emerald-300">0</strong>
+      </p>
+
+      <div class="mt-5 grid grid-cols-2 gap-2.5">
+        <button id="n2048-modal-secondary" type="button" class="n2048-btn" style="height:44px;border-radius:13px;">Chơi lại</button>
+        <button id="n2048-modal-primary" type="button" class="n2048-btn n2048-btn--primary" style="height:44px;border-radius:13px;">Tiếp tục vô tận</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/storage.js"></script>
+  <script src="../../shared/audio.js"></script>
+  <script src="../../shared/header.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
