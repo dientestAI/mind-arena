@@ -142,7 +142,7 @@
     containerEl.appendChild(bar);
   }
 
-  global.MindArenaFX = {
+  global.MindArenaEmotions = {
     setMood: setMood,
     floatEmote: floatEmote,
     burstSparks: burstSparks,

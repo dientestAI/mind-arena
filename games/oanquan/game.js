@@ -9,7 +9,26 @@
   var GAME_ID = 'oanquan';
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
-  var FX = window.MindArenaFX;
+  var FX = window.MindArenaEmotions;
+
+  // Synthesized pentatonic wooden chime for "Nu na nu nống" sowing rhythm!
+  var CHIME_NOTES = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  var chimeCtx = null;
+  function playChime(stepIdx) {
+    if (AudioFX && AudioFX.isMuted && AudioFX.isMuted()) return;
+    try {
+      if (!chimeCtx) chimeCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (chimeCtx.state === 'suspended') chimeCtx.resume();
+      var osc = chimeCtx.createOscillator();
+      var gain = chimeCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(CHIME_NOTES[stepIdx % CHIME_NOTES.length], chimeCtx.currentTime);
+      gain.gain.setValueAtTime(0.11, chimeCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, chimeCtx.currentTime + 0.16);
+      osc.connect(gain); gain.connect(chimeCtx.destination);
+      osc.start(); osc.stop(chimeCtx.currentTime + 0.17);
+    } catch (err) {}
+  }
 
   var QUAN_VALUE = 10;
   var P2_PITS = [1, 2, 3, 4, 5];
@@ -465,14 +484,20 @@
         workPits[ev.pit].dan += 1;
         state.pits = workPits;
         renderPitStones2D(ev.pit); sync3D();
-        spawnViewportPop(ev.pit, CHANT[chantIdx++ % 4], 'oaq-rhyme-pop');
-        if (AudioFX) AudioFX.playMove();
+        if (is3DActive()) window.OAQ3D.spawnDropFX(ev.pit);
+        spawnViewportPop(ev.pit, CHANT[chantIdx % 4], 'oaq-rhyme-pop');
+        playChime(chantIdx);
+        chantIdx++;
       } else if (ev.type === 'capture') {
         workPits[ev.pit].dan = 0; workPits[ev.pit].quan = false;
         state.scores[mover].dan += ev.dan;
         state.scores[mover].quan += ev.quan;
         state.pits = workPits;
         renderPitStones2D(ev.pit); sync3D();
+        if (is3DActive()) {
+          window.OAQ3D.spawnCaptureFX(ev.pit, ev.quan > 0);
+          if (ev.quan > 0) window.OAQ3D.flyQuanToBasket(ev.pit, mover);
+        }
         var pts = ev.dan + ev.quan * QUAN_VALUE;
         spawnViewportPop(ev.pit, '+' + pts + (ev.quan ? ' 👑' : ''), 'oaq-vp-pop');
         var vp = pitViewportPos(ev.pit, 0.5);
@@ -525,7 +550,10 @@
     if (Storage) Storage.recordGameResult(GAME_ID, { won: state.mode === 'ai' ? won : !draw, score: Math.max(p1, 0) });
     if (won || (state.mode === 'pvp' && !draw)) { if (AudioFX) AudioFX.playWin(); launchConfetti(); }
     else if (!draw && AudioFX) AudioFX.playLose();
-    if (is3DActive()) window.OAQ3D.setOpponentMood(won ? 'sad' : (draw ? 'happy' : 'hype'), 5.0);
+    if (is3DActive()) {
+      window.OAQ3D.setOpponentMood(won ? 'sad' : (draw ? 'happy' : 'hype'), 5.0);
+      if (won || (state.mode === 'pvp' && !draw)) window.OAQ3D.triggerWinFireworks();
+    }
     if (FX) {
       FX.setMood(elMascotP1, won ? 'hype' : (draw ? 'happy' : 'sad'), won ? '🏆' : (draw ? '🤝' : '😭'), won ? 'Vô địch rồi!!' : (draw ? 'Hòa vui ghê!' : 'Phục thù thôi!'), 4000, won ? 'hype' : '');
       FX.setMood(elMascotP2, won ? 'sad' : (draw ? 'happy' : 'hype'), won ? '😭' : (draw ? '🤝' : '😎'), won ? 'Huhu thua mất rồi...' : (draw ? 'Ngang tài ngang sức!' : 'Quá đỉnh hehe!'), 4000, !won && !draw ? 'hype' : '');
@@ -546,7 +574,7 @@
     if (playSound && AudioFX) AudioFX.playClick();
     if (state.aiTimerId !== null) { clearTimeout(state.aiTimerId); state.aiTimerId = null; }
     stopConfetti(); hideDirPicker(); elOverlay.hidden = true;
-    if (is3DActive()) { window.OAQ3D.hideHand(); window.OAQ3D.setOpponentStyle(state.diff); }
+    if (is3DActive()) { window.OAQ3D.hideHand(); window.OAQ3D.clearFireworks(); window.OAQ3D.setOpponentStyle(state.diff); window.OAQ3D.setOpponentMood('idle', 0); }
 
     state.pits = [];
     for (var i = 0; i < 12; i++) state.pits.push(isQuanPit(i) ? { dan: 0, quan: true } : { dan: 5, quan: false });

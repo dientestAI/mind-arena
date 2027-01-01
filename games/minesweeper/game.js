@@ -8,7 +8,7 @@
   var GAME_ID = 'minesweeper';
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
-  var FX = window.MindArenaFX;
+  var FX = window.MindArenaEmotions;
 
   var MODES = {
     easy:   { size: 9,  mines: 10 },

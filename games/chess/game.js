@@ -9,7 +9,7 @@
   var GAME_ID = 'chess';
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
-  var FX = window.MindArenaFX;
+  var FX = window.MindArenaEmotions;
 
   // Crisp handcrafted vector SVG chess piece silhouettes (consistent across Windows/Mac/iOS/Android!)
   var PIECE_PATHS = {

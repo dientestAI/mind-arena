@@ -8,7 +8,7 @@
   var GAME_ID = 'typhu';
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
-  var FX = window.MindArenaFX;
+  var FX = window.MindArenaEmotions;
   var DICE_CHARS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
   // 24 tiles clockwise starting from Bottom-Right corner (GO = 0)
