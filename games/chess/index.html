@@ -17,6 +17,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../shared/theme.css" />
   <link rel="stylesheet" href="../../shared/online-ui.css" />
+  <link rel="stylesheet" href="../../shared/emotions.css" />
   <link rel="stylesheet" href="chess.css" />
 </head>
 <body class="text-slate-100 antialiased selection:bg-sky-500/30 selection:text-white">
@@ -42,10 +43,15 @@
     <section class="ch-stage">
       <!-- Top Player (Black by default) -->
       <div id="ch-card-b" class="ch-player-bar">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="ch-dot ch-dot--b"></span>
-          <strong id="ch-name-b" class="text-sm font-bold truncate">AI Đen (Vừa)</strong>
-          <span id="ch-cap-b" class="ch-captured"></span>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="ch-mascot-b" class="ma-mascot" style="--mascot-color:#f472b6;width:40px;height:40px;font-size:1.35rem;border-radius:12px;">
+            <span class="ma-bubble">Chiến thôi!</span>
+            <span class="ma-mascot__face">🤖</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <strong id="ch-name-b" class="text-sm font-bold truncate">AI Đen (Vừa)</strong>
+            <span id="ch-cap-b" class="ch-captured"></span>
+          </div>
         </div>
         <span id="ch-adv-b" class="ch-adv"></span>
       </div>
@@ -68,13 +74,20 @@
 
       <!-- Bottom Player (White by default) -->
       <div id="ch-card-w" class="ch-player-bar is-active">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="ch-dot ch-dot--w"></span>
-          <strong id="ch-name-w" class="text-sm font-bold truncate">Bạn (Trắng)</strong>
-          <span id="ch-cap-w" class="ch-captured"></span>
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="ch-mascot-w" class="ma-mascot" style="--mascot-color:#38bdf8;width:40px;height:40px;font-size:1.35rem;border-radius:12px;">
+            <span class="ma-bubble">Tới lượt!</span>
+            <span class="ma-mascot__face">😎</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <strong id="ch-name-w" class="text-sm font-bold truncate">Bạn (Trắng)</strong>
+            <span id="ch-cap-w" class="ch-captured"></span>
+          </div>
         </div>
         <span id="ch-adv-w" class="ch-adv"></span>
       </div>
+
+      <div id="ch-emote-bar" class="mt-1"></div>
     </section>
 
     <!-- Sidebar Controls -->
@@ -132,6 +145,7 @@
   <script src="../../shared/firebase-config.js"></script>
   <script src="../../shared/online.js"></script>
   <script src="../../shared/header.js"></script>
+  <script src="../../shared/emotions.js"></script>
   <script src="../../shared/fx.js"></script>
   <script src="game.js"></script>
 </body>

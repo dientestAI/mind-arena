@@ -9,6 +9,26 @@
   var GAME_ID = 'chess';
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
+  var FX = window.MindArenaFX;
+
+  // Crisp handcrafted vector SVG chess piece silhouettes (consistent across Windows/Mac/iOS/Android!)
+  var PIECE_PATHS = {
+    k: '<path d="M22.5 5v6M19.5 8h6" stroke-width="2.6" stroke-linecap="round"/><path d="M22.5 14c-3.5 0-5 2.5-5 5 0 1.4.6 2.7 1.6 3.6-3.2 1.2-7.1 3.7-7.1 8.4 0 2.5 1.5 4.2 3.5 5.2v2.3h14v-2.3c2-1 3.5-2.7 3.5-5.2 0-4.7-3.9-7.2-7.1-8.4 1-.9 1.6-2.2 1.6-3.6 0-2.5-1.5-5-5-5z"/><path d="M13 38.5h19v3H13z"/>',
+    q: '<circle cx="8" cy="13" r="2.6"/><circle cx="15" cy="9" r="2.6"/><circle cx="22.5" cy="7.5" r="2.6"/><circle cx="30" cy="9" r="2.6"/><circle cx="37" cy="13" r="2.6"/><path d="M9 15.5l4 16h19l4-16-6.5 6-2-9-5 8-5-8-2 9-6.5-6z"/><path d="M12.5 34h20v3.5h-20zM11 38.5h23v3H11z"/>',
+    r: '<path d="M11 10h5v4h3.5v-4h6v4H29v-4h5v8l-3 3.5v11.5l3 3.5H11l3-3.5V21.5L11 18V10z"/><path d="M10.5 38h24v3.5h-24z"/>',
+    b: '<circle cx="22.5" cy="8.5" r="2.8"/><path d="M22.5 12c-5 4-7.5 8.8-7.5 14 0 3.6 2 6.6 4.8 8.2L15 38h15l-4.8-3.8c2.8-1.6 4.8-4.6 4.8-8.2 0-5.2-2.5-10-7.5-14z"/><path d="M19 23.5h7M22.5 20v7" stroke-width="2" stroke-linecap="round"/><path d="M12 38.5h21v3H12z"/>',
+    n: '<path d="M14 38.5l2-9c-2.5-2.5-3.5-6-3-10 .5-4.5 3.5-8.5 8-10.5l1.5-3.5 3.5 2.5c3.5.5 6.5 2.8 8 6.5 1 2.5 1.5 6 1.5 10l-4 1.5-3.5-2.5-2.5 3.5 4.5 11.5H14z"/><circle cx="23.5" cy="14" r="1.4" class="ch-eye"/><path d="M12 38.5h21v3H12z"/>',
+    p: '<circle cx="22.5" cy="13.5" r="5.2"/><path d="M16 22c2-1.8 11-1.8 13 0-1.5 3-1 7.5 3.5 12.5v3h-20v-3c4.5-5 5-9.5 3.5-12.5z"/><path d="M11 38h23v3.5H11z"/>'
+  };
+
+  function pieceSVG(code) {
+    var col = code[0], type = code[1];
+    var fill = col === 'w' ? '#e0f2fe' : '#23163b';
+    var stroke = col === 'w' ? '#0284c7' : '#f472b6';
+    var eyeFill = col === 'w' ? '#0c4a6e' : '#fde047';
+    var inner = PIECE_PATHS[type].replace('class="ch-eye"', 'fill="' + eyeFill + '" stroke="none"');
+    return '<svg class="ch-piece-svg ch-piece-svg--' + col + '" viewBox="0 0 45 45" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
 
   var GLYPHS = {
     wp: '♙', wn: '♘', wb: '♗', wr: '♖', wq: '♕', wk: '♔',
@@ -371,22 +391,51 @@
 
     var movingPiece = state.board[mv.fr][mv.fc];
     var res = applyMoveRaw(state.board, state.castling, state.enPassant, mv);
+    var mover = state.turn;
     state.board = res.board;
     state.castling = res.castling;
     state.enPassant = res.ep;
-    if (res.captured) state.captured[state.turn].push(res.captured);
+    if (res.captured) state.captured[mover].push(res.captured);
     state.lastMove = mv;
     state.selected = null;
     state.legalForSel = [];
-    state.turn = opp(state.turn);
+    state.turn = opp(mover);
 
     var checkNow = inCheck(state.board, state.turn);
     state.history.push(moveToNotation(movingPiece, mv, res.captured, checkNow));
 
-    if (res.captured && AudioFX && AudioFX.playMatch) AudioFX.playMatch(1);
+    var mW = document.getElementById('ch-mascot-w');
+    var mB = document.getElementById('ch-mascot-b');
+    var myM = mover === 'w' ? mW : mB;
+    var opM = mover === 'w' ? mB : mW;
+
+    if (res.captured && AudioFX && AudioFX.playMatch) AudioFX.playMatch(res.captured[1] === 'q' ? 4 : 1);
     else if (AudioFX) AudioFX.playMove();
 
     renderAll();
+
+    if (FX) {
+      var targetSq = elBoard.querySelector('[data-r="' + mv.tr + '"][data-c="' + mv.tc + '"]');
+      var rect = targetSq ? targetSq.getBoundingClientRect() : null;
+      if (res.captured) {
+        if (rect) FX.burstSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, mover === 'w' ? ['#38bdf8', '#fde047', '#fff'] : ['#f472b6', '#fde047', '#fff'], res.captured[1] === 'q' ? 28 : 14);
+        if (res.captured[1] === 'q') {
+          FX.slam('💥 ĂN HẬU!!', mover === 'w' ? 'ice' : 'danger');
+          FX.setMood(myM, 'hype', '🤩', 'Ăn luôn Hậu!!', 2600, 'hype');
+          FX.setMood(opM, 'shock', '😱', 'Mất Hậu rồi!! 😭', 2600, 'danger');
+          FX.shake(elBoard);
+        } else {
+          FX.setMood(myM, 'happy', '😏', 'Lụm quân!', 1700);
+          FX.setMood(opM, 'sad', '😣', 'Ái chà...', 1700);
+        }
+      }
+      if (checkNow) {
+        FX.slam('⚠️ CHIẾU TƯỚNG!', 'danger');
+        FX.setMood(myM, 'hype', '🔥', 'Chiếu tướng!', 2000, 'hype');
+        FX.setMood(opM, 'shock', '😰', 'Nguy to rồi!', 2000, 'danger');
+        FX.shake(elBoard);
+      }
+    }
 
     var nextLegal = getLegalMoves(state.board, state.castling, state.enPassant, state.turn);
     if (nextLegal.length === 0) {
@@ -493,7 +542,7 @@
         if (vc === 0) btn.innerHTML += '<span class="ch-coord ch-coord--rank">' + (8 - r) + '</span>';
         if (vr === 7) btn.innerHTML += '<span class="ch-coord ch-coord--file">' + FILES[c] + '</span>';
         var p = state.board[r][c];
-        if (p) btn.innerHTML += '<span class="ch-piece ch-piece--' + p[0] + '">' + GLYPHS[p] + '</span>';
+        if (p) btn.innerHTML += pieceSVG(p);
         elBoard.appendChild(btn);
       }
     }
@@ -641,6 +690,17 @@
   document.getElementById('ch-new').addEventListener('click', function () { resetGame(true); });
   document.getElementById('ch-modal-close').addEventListener('click', function () { elOverlay.hidden = true; });
   document.getElementById('ch-modal-new').addEventListener('click', function () { resetGame(true); });
+
+  if (FX) {
+    FX.mountEmoteBar(document.getElementById('ch-emote-bar'), function (item) {
+      FX.setMood(document.getElementById('ch-mascot-w'), 'happy', item.e, item.say, 1800, 'hype');
+      if (state.mode === 'ai') {
+        setTimeout(function () {
+          FX.setMood(document.getElementById('ch-mascot-b'), 'happy', '😏', 'Để xem ai thắng nha!', 1800);
+        }, 550);
+      }
+    });
+  }
 
   resetGame(false);
 })();

@@ -8,6 +8,7 @@
   var GAME_ID = 'typhu';
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
+  var FX = window.MindArenaFX;
   var DICE_CHARS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
   // 24 tiles clockwise starting from Bottom-Right corner (GO = 0)
@@ -250,16 +251,19 @@
       });
     });
 
-    // Players list
+    // Players list with live mood emoji expressions!
+    var maxNet = Math.max.apply(null, state.players.map(function (pp, ii) { return pp.bankrupt ? -1 : calcNetWorth(ii); }));
     elPlayers.innerHTML = '';
     state.players.forEach(function (pl, idx) {
+      var net = pl.bankrupt ? 0 : calcNetWorth(idx);
+      var moodEmoji = pl.bankrupt ? '💀' : (pl.inJail ? '😭' : (pl.cash < 200 ? '😰' : (net === maxNet && maxNet > 1600 ? '🤑' : (idx === state.currentIdx ? '😎' : '😊'))));
       var card = document.createElement('div');
       card.className = 'tp-pcard' + (idx === state.currentIdx && !state.gameOver ? ' is-active' : '') + (pl.bankrupt ? ' is-bankrupt' : '');
       card.innerHTML =
-        '<span class="tp-pbadge" style="background:' + pl.color + ';">' + pl.badge + '</span>' +
+        '<span class="tp-pbadge" style="background:' + pl.color + ';font-size:1rem;">' + moodEmoji + '</span>' +
         '<div class="tp-pinfo">' +
           '<div class="tp-pname">' + pl.name + (pl.inJail ? ' <span style="font-size:0.66rem;color:#fbbf24;">🔒</span>' : '') + (pl.bankrupt ? ' <span style="font-size:0.64rem;color:#fb7185;">(Phá sản)</span>' : '') + '</div>' +
-          '<div class="tp-pmeta">Đất: ' + countProps(idx) + ' · TS: ' + fmt(calcNetWorth(idx)) + '</div>' +
+          '<div class="tp-pmeta">Đất: ' + countProps(idx) + ' · TS: ' + fmt(net) + '</div>' +
         '</div>' +
         '<span class="tp-pcash">' + fmt(pl.cash) + '</span>';
       elPlayers.appendChild(card);
@@ -389,6 +393,7 @@
         if (state.ownership[tid].ownerIdx === pIdx) delete state.ownership[tid];
       });
       logMsg('💥 ' + p.name + ' đã PHÁ SẢN! Toàn bộ đất trả về ngân hàng.');
+      if (FX) { FX.slam('💥 ' + p.name.toUpperCase() + ' PHÁ SẢN!', 'danger'); FX.shake(elBoard); }
       if (AudioFX) AudioFX.playLose();
       return false;
     }
@@ -477,6 +482,7 @@
         p.cash += bonus;
         state.jackpot = 0;
         logMsg('🎉 ' + p.name + ' ôm trọn Quỹ Bãi Đỗ +' + fmt(bonus) + '!');
+        if (FX) { FX.slam('🏦 JACKPOT +' + fmt(bonus) + '!', 'emerald'); FX.floatEmote('🤑', window.innerWidth / 2, window.innerHeight * 0.45, 5); FX.burstSparks(window.innerWidth / 2, window.innerHeight * 0.45, ['#fde047', '#34d399', '#fff'], 26); }
         if (AudioFX && AudioFX.playMatch) AudioFX.playMatch(3);
       } else {
         logMsg(p.name + ' nghỉ chân ở Bãi Đỗ.');
@@ -499,6 +505,7 @@
       state.doublesStreak = 0;
       state.lastLandedTile = 6;
       logMsg('🚓 ' + p.name + ' bị đưa thẳng vào Tù!');
+      if (FX) { FX.slam('🚓 VÀO TÙ RỒI!', 'danger'); FX.shake(elBoard); FX.floatEmote('😭', window.innerWidth / 2, window.innerHeight * 0.45, 3); }
       if (AudioFX) AudioFX.playLose();
       renderAll();
       finishTurnStep();
@@ -860,4 +867,5 @@
   elEndBtn.addEventListener('click', function () { if (!state.busy && state.rolled && !state.extraRoll) nextPlayer(); });
   document.getElementById('tp-modal-close').addEventListener('click', function () { elOverlay.hidden = true; });
   document.getElementById('tp-modal-restart').addEventListener('click', startMatch);
+  if (FX) FX.mountEmoteBar(document.getElementById('tp-emote-bar'));
 })();

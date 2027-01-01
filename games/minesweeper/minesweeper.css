@@ -33,7 +33,17 @@
   border-color: rgba(244, 63, 94, 0.25);
 }
 
-.ms-counters { display: flex; align-items: center; gap: 0.85rem; }
+.ms-counters { display: flex; align-items: center; gap: 0.75rem; }
+.ms-face-btn {
+  width: 44px; height: 44px; border-radius: 14px;
+  border: 1.5px solid rgba(251, 113, 133, 0.55);
+  background: linear-gradient(155deg, rgba(45, 22, 42, 0.92), rgba(15, 23, 42, 0.96));
+  font-size: 1.55rem; line-height: 1; cursor: pointer;
+  box-shadow: 0 0 18px -4px rgba(244, 63, 94, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ms-face-btn:hover { transform: scale(1.12); }
+.ms-face-btn:active { transform: scale(0.92); }
 .ms-counter { display: flex; flex-direction: column; line-height: 1.1; }
 .ms-counter__label { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text-muted); }
 .ms-counter__val { margin-top: 2px; font-family: var(--font-mono); font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; }

@@ -8,6 +8,7 @@
   var GAME_ID = 'minesweeper';
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
+  var FX = window.MindArenaFX;
 
   var MODES = {
     easy:   { size: 9,  mines: 10 },
@@ -34,6 +35,7 @@
   var elMinesLeft = document.getElementById('ms-mines-left');
   var elTimer = document.getElementById('ms-timer');
   var elFlagBtn = document.getElementById('ms-flag-mode');
+  var elFace = document.getElementById('ms-face-btn');
   var elOverlay = document.getElementById('ms-overlay');
   var elConfetti = document.getElementById('confetti-canvas');
 
@@ -151,6 +153,13 @@
         }
       }
       elShell.classList.remove('is-boom'); void elShell.offsetWidth; elShell.classList.add('is-boom');
+      if (elFace) elFace.textContent = '🤯';
+      if (FX) {
+        var bRect = cellEl(r, c).getBoundingClientRect();
+        FX.burstSparks(bRect.left + bRect.width / 2, bRect.top + bRect.height / 2, ['#fb7185', '#fde047', '#fb923c', '#ffffff'], 30);
+        FX.slam('💥 BÙM!!', 'danger');
+        FX.floatEmote('💀', bRect.left + bRect.width / 2, bRect.top, 3);
+      }
       if (AudioFX) AudioFX.playLose();
       if (Storage) Storage.recordGameResult(GAME_ID, { won: false });
       document.getElementById('ms-modal-badge').textContent = 'TRÚNG MÌN';
@@ -161,6 +170,7 @@
     }
 
     // BFS flood fill
+    var openedNow = 0;
     var queue = [[r, c]];
     while (queue.length > 0) {
       var cur = queue.shift();
@@ -168,6 +178,7 @@
       if (cell.open || cell.flag || cell.mine) continue;
       cell.open = true;
       state.opened++;
+      openedNow++;
       renderCell(cur[0], cur[1]);
       if (cell.adj === 0) {
         neighbors(cur[0], cur[1]).forEach(function (nb) {
@@ -176,6 +187,11 @@
       }
     }
 
+    if (elFace && openedNow >= 8) {
+      elFace.textContent = '🥳';
+      if (FX) FX.slam('✨ MỞ TOANG ' + openedNow + ' Ô!', 'ice');
+      setTimeout(function () { if (!state.gameOver && elFace) elFace.textContent = '😎'; }, 950);
+    }
     if (AudioFX) AudioFX.playMove();
     checkWin();
   }
@@ -233,6 +249,8 @@
     state.flags = state.mines;
     updateCounters();
     if (Storage) Storage.recordGameResult(GAME_ID, { won: true, score: Math.max(1, state.elapsed), mode: 'min' });
+    if (elFace) elFace.textContent = '🤩';
+    if (FX) { FX.slam('🏆 GỠ SẠCH MÌN!', 'emerald'); FX.floatEmote('🥳', window.innerWidth / 2, window.innerHeight * 0.45, 5); }
     if (AudioFX) AudioFX.playWin();
     launchConfetti();
     document.getElementById('ms-modal-badge').textContent = 'CHIẾN THẮNG';
@@ -255,6 +273,7 @@
     state.grid = [];
     elOverlay.hidden = true;
     elShell.classList.remove('is-boom');
+    if (elFace) elFace.textContent = '😎';
 
     elGrid.style.gridTemplateColumns = 'repeat(' + state.size + ', minmax(0, 1fr))';
     elGrid.style.gridTemplateRows = 'repeat(' + state.size + ', minmax(0, 1fr))';
@@ -310,6 +329,15 @@
       resetGame(d, true);
     });
   });
+
+  elGrid.addEventListener('pointerdown', function () {
+    if (!state.gameOver && elFace) elFace.textContent = '😮';
+  });
+  document.addEventListener('pointerup', function () {
+    if (!state.gameOver && elFace && elFace.textContent === '😮') elFace.textContent = '😎';
+  });
+  if (elFace) elFace.addEventListener('click', function () { resetGame(state.diff, true); });
+  if (FX) FX.mountEmoteBar(document.getElementById('ms-emote-bar'));
 
   document.getElementById('ms-reset').addEventListener('click', function () { resetGame(state.diff, true); });
   document.getElementById('ms-modal-close').addEventListener('click', function () { elOverlay.hidden = true; });
