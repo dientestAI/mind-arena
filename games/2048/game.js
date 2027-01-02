@@ -220,10 +220,24 @@
 
   // ---------- Positioning & DOM Helpers ----------
   function getMetrics() {
-    var innerSize = elBoardInner.clientWidth || 360;
-    var gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--g2048-gap')) || 10;
-    var cell = (innerSize - gap * (SIZE - 1)) / SIZE;
-    return { gap: gap, cell: cell };
+    var bgGrid = elBoardInner ? elBoardInner.querySelector('.n2048-bg-grid') : null;
+    if (bgGrid && elBoardInner.clientWidth > 0) {
+      var slots = bgGrid.querySelectorAll('.n2048-slot');
+      if (slots.length >= 2) {
+        var cell = slots[0].offsetWidth;
+        var gap = slots[1].offsetLeft - slots[0].offsetLeft - cell;
+        if (cell > 0 && gap >= 0) {
+          return { gap: gap, cell: cell, offX: slots[0].offsetLeft, offY: slots[0].offsetTop };
+        }
+      }
+      var cs = getComputedStyle(bgGrid);
+      var resolvedGap = parseFloat(cs.columnGap) || 12;
+      var innerW = elBoardInner.clientWidth;
+      return { gap: resolvedGap, cell: (innerW - resolvedGap * (SIZE - 1)) / SIZE, offX: 0, offY: 0 };
+    }
+    var innerSize = 360;
+    var gapFb = 12;
+    return { gap: gapFb, cell: (innerSize - gapFb * (SIZE - 1)) / SIZE, offX: 0, offY: 0 };
   }
 
   function tileClass(value) {
@@ -233,8 +247,8 @@
   }
 
   function positionTileEl(tile, metrics) {
-    var x = tile.c * (metrics.cell + metrics.gap);
-    var y = tile.r * (metrics.cell + metrics.gap);
+    var x = (metrics.offX || 0) + tile.c * (metrics.cell + metrics.gap);
+    var y = (metrics.offY || 0) + tile.r * (metrics.cell + metrics.gap);
     tile.el.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px, 0)';
   }
 

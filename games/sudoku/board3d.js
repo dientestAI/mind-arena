@@ -19,9 +19,9 @@ var BOX_GAP = 0.14;
 var REST_Y = 0.08;
 
 var CAMERA_PRESETS = {
-  '3d':   { pos: new THREE.Vector3(0, 10.2, 8.6),  target: new THREE.Vector3(0, 0, 0.2), label: '3D Nghiêng' },
-  'high': { pos: new THREE.Vector3(0, 13.0, 4.4),  target: new THREE.Vector3(0, 0, 0),   label: '3D Cao' },
-  'top':  { pos: new THREE.Vector3(0, 14.6, 0.01), target: new THREE.Vector3(0, 0, 0),   label: 'Trên cao' }
+  '3d':   { pos: new THREE.Vector3(0, 12.2, 10.2), target: new THREE.Vector3(0, 0, 0.3), label: '3D Nghiêng' },
+  'high': { pos: new THREE.Vector3(0, 14.0, 4.8),  target: new THREE.Vector3(0, 0, 0),   label: '3D Cao' },
+  'top':  { pos: new THREE.Vector3(0, 15.6, 0.01), target: new THREE.Vector3(0, 0, 0),   label: 'Trên cao' }
 };
 var PRESET_ORDER = ['3d', 'high', 'top'];
 
