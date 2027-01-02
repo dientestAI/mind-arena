@@ -246,10 +246,10 @@
     return 'n2048-tile ' + colorClass + lenClass;
   }
 
-  function positionTileEl(tile, metrics) {
-    var x = (metrics.offX || 0) + tile.c * (metrics.cell + metrics.gap);
-    var y = (metrics.offY || 0) + tile.r * (metrics.cell + metrics.gap);
-    tile.el.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px, 0)';
+  function positionTileEl(tile) {
+    if (!tile || !tile.el) return;
+    tile.el.style.transform =
+      'translate3d(calc(' + tile.c + ' * (100% + var(--g2048-gap))), calc(' + tile.r + ' * (100% + var(--g2048-gap))), 0)';
   }
 
   function createTileEl(tile, metrics) {
