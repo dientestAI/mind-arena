@@ -17,7 +17,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../shared/theme.css" />
   <link rel="stylesheet" href="../../shared/online-ui.css" />
-  <link rel="stylesheet" href="neon2048.css" />
+  <link rel="stylesheet" href="../../shared/emotions.css?v=4" />
+  <link rel="stylesheet" href="neon2048.css?v=4" />
   <script type="importmap">
     {
       "imports": {
@@ -86,9 +87,15 @@
       </div>
 
       <div class="n2048-controls">
-        <span id="n2048-goal-text" class="n2048-goal-chip">
-          Mục tiêu: ghép tới ô <strong>2048</strong>
-        </span>
+        <div style="display:flex;align-items:center;gap:0.55rem;">
+          <div id="n2048-mascot" class="ma-mascot" style="--mascot-color:#a855f7;width:36px;height:36px;font-size:1.25rem;border-radius:11px;">
+            <span class="ma-bubble">Ghép tới 2048!</span>
+            <span class="ma-mascot__face">😎</span>
+          </div>
+          <span id="n2048-goal-text" class="n2048-goal-chip">
+            Mục tiêu: ghép tới ô <strong>2048</strong>
+          </span>
+        </div>
 
         <div class="n2048-btn-group">
           <button id="btn-undo" type="button" class="n2048-btn" disabled title="Hoàn tác (Ctrl+Z)">
@@ -157,6 +164,8 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
       </button>
     </div>
+
+    <div id="n2048-emote-bar" class="flex justify-center"></div>
   </main>
 
   <!-- Result Modal (2048 Victory / Game Over) -->
@@ -197,8 +206,9 @@
   <script src="../../shared/firebase-config.js"></script>
   <script src="../../shared/online.js"></script>
   <script src="../../shared/header.js"></script>
+  <script src="../../shared/emotions.js?v=4"></script>
   <script src="../../shared/fx.js"></script>
-  <script src="game.js"></script>
+  <script src="game.js?v=4"></script>
   <script type="module" src="board3d.js"></script>
 </body>
 </html>

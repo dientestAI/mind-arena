@@ -324,6 +324,9 @@ window.__NOITU_MODULE_LOADED__ = true;
     setTimeout(function () {
       elDock.classList.remove('is-input-error');
     }, 390);
+    if (window.MindArenaEmotions) {
+      window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-player'), 'shock', '😵', 'Ủa nhầm rồi!', 1400, 'danger');
+    }
     if (AudioFX && typeof AudioFX.playMismatch === 'function') {
       AudioFX.playMismatch();
     } else if (AudioFX && typeof AudioFX.playLose === 'function') {
@@ -582,11 +585,25 @@ window.__NOITU_MODULE_LOADED__ = true;
     }
 
     // Kiểm tra hiệu ứng Combo (x5, x10... hoặc phản xạ nhanh dưới 3 giây)
+    var em = window.MindArenaEmotions;
+    var mPl = document.getElementById('nt-mascot-player');
+    var mAi = document.getElementById('nt-mascot-ai');
     var isMilestoneCombo = state.streak >= 5 && state.streak % 5 === 0;
     if (isMilestoneCombo) {
       triggerComboEffect('COMBO ×' + state.streak + '!');
+      if (em) {
+        em.slam('🔥 COMBO ×' + state.streak + '!', '');
+        em.setMood(mPl, 'hype', '🤩', 'Chuỗi ' + state.streak + ' từ!!', 2200, 'hype');
+        em.setMood(mAi, 'shock', '😱', 'Trời ơi nhanh quá!', 2000, 'danger');
+      }
     } else if (isFast) {
       triggerComboEffect('COMBO TỐC ĐỘ! ' + (elapsedMs / 1000).toFixed(1) + 's');
+      if (em) {
+        em.slam('⚡ SIÊU TỐC ' + (elapsedMs / 1000).toFixed(1) + 's!', 'ice');
+        em.setMood(mPl, 'happy', '⚡', 'Phản xạ thần sầu!', 1800, 'hype');
+      }
+    } else if (em) {
+      em.setMood(mPl, 'happy', '😄', 'Nối mượt nè!', 1400);
     }
 
     if (AudioFX && typeof AudioFX.playMatch === 'function') {
@@ -665,6 +682,11 @@ window.__NOITU_MODULE_LOADED__ = true;
 
       if (!aiWord) {
         // AI rơi vào từ "chết" -> Người chơi thắng ngay lập tức!
+        if (window.MindArenaEmotions) {
+          window.MindArenaEmotions.slam('👑 AI CỨNG HỌNG!!', 'emerald');
+          window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-ai'), 'sad', '😭', 'Huhu hết từ rồi...', 3000, 'danger');
+          window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-player'), 'hype', '🏆', 'Đỉnh quá bạn ơi!', 3000, 'hype');
+        }
         renderSpotlight();
         updateMetricsUI();
         finishGame(
@@ -683,6 +705,9 @@ window.__NOITU_MODULE_LOADED__ = true;
 
       if (AudioFX && typeof AudioFX.playMove === 'function') {
         AudioFX.playMove();
+      }
+      if (window.MindArenaEmotions) {
+        window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-ai'), 'happy', '😏', ['Nối tiếp đi bạn!', 'Từ này căng nha!', 'Đố bắt được!'][(Math.random() * 3) | 0], 1700);
       }
 
       renderChain();
@@ -803,8 +828,17 @@ window.__NOITU_MODULE_LOADED__ = true;
     if (won) {
       if (AudioFX) AudioFX.playWin();
       launchVictoryBurst();
+      if (window.MindArenaEmotions) {
+        window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-player'), 'hype', '🏆', 'Đỉnh của chóp!', 3200, 'hype');
+        window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-ai'), 'sad', '😭', 'Thua tâm phục!', 3200, 'danger');
+      }
     } else {
       if (AudioFX) AudioFX.playLose();
+      if (window.MindArenaEmotions) {
+        window.MindArenaEmotions.slam(reason === 'timeout' ? '⏰ HẾT GIỜ!' : '😅 HỤT MẤT RỒI!', 'danger');
+        window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-player'), 'sad', '😥', 'Tiếc quáaa!', 3000, 'danger');
+        window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-ai'), 'happy', '😎', 'Ván này AI ăn nhé!', 3000, 'hype');
+      }
     }
 
     renderSpotlight();
@@ -862,6 +896,10 @@ window.__NOITU_MODULE_LOADED__ = true;
 
     elOverlay.hidden = true;
     elComboBadge.classList.remove('is-show');
+    if (window.MindArenaEmotions) {
+      window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-player'), 'idle', '😎', 'Sẵn sàng!', 1600);
+      window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-ai'), 'idle', '🤖', 'Vào kèo nào!', 1600);
+    }
 
     state.usedWords = new Set();
     state.chain = [];
@@ -1209,6 +1247,22 @@ window.__NOITU_MODULE_LOADED__ = true;
     window.addEventListener('resize', function () {
       if (particles.length > 0) resizeParticleCanvas();
     });
+
+    if (window.MindArenaEmotions && typeof window.MindArenaEmotions.mountEmoteBar === 'function') {
+      var aiReplies = [
+        { mood: 'happy', emoji: '😏', say: 'Thách nối được!' },
+        { mood: 'hype',  emoji: '🔥', say: 'Cháy luôn bạn!' },
+        { mood: 'happy', emoji: '😂', say: 'Cà khịa nhẹ nè!' },
+        { mood: 'shock', emoji: '🤖', say: 'Căng dữ ta!' }
+      ];
+      window.MindArenaEmotions.mountEmoteBar(document.getElementById('nt-emote-bar'), function (item) {
+        window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-player'), 'hype', item.e, item.say, 1800, 'hype');
+        setTimeout(function () {
+          var r = aiReplies[(Math.random() * aiReplies.length) | 0];
+          window.MindArenaEmotions.setMood(document.getElementById('nt-mascot-ai'), r.mood, r.emoji, r.say, 1800);
+        }, 420);
+      });
+    }
 
     document.addEventListener('pointerdown', function unlockOnce() {
       if (AudioFX) AudioFX.unlock();

@@ -16,6 +16,8 @@
   var AudioFX = window.MindArenaAudio;
   var Storage = window.MindArenaStorage;
   var Online = window.MindArenaOnline;
+  var EM = window.MindArenaEmotions;
+  var el2048Mascot = document.getElementById('n2048-mascot');
 
   var state = {
     tiles: [],          // [{ id, r, c, value, isNew, isMerged, el }]
@@ -309,6 +311,14 @@
     return empty;
   }
 
+  function computeMaxTile() {
+    var max = 0;
+    for (var i = 0; i < state.tiles.length; i++) {
+      if (state.tiles[i].value > max) max = state.tiles[i].value;
+    }
+    return max || 2;
+  }
+
   function spawnRandomTile() {
     var grid = buildGridMatrix();
     var empty = getEmptyCells(grid);
@@ -326,6 +336,7 @@
       el: null
     };
     state.tiles.push(tile);
+    if (value > state.maxTile) state.maxTile = value;
     var metrics = getMetrics();
     elTileLayer.appendChild(createTileEl(tile, metrics));
     return tile;
@@ -378,6 +389,7 @@
     var mergeCount = 0;
     var reached2048Now = false;
     var mergedFlags = {}; // 'r,c' -> true để mỗi ô chỉ merge 1 lần/lượt
+    var mergedNewIds = {}; // chỉ bỏ qua các tile MỚI tạo trong lượt này (không dùng cờ isMerged cũ từ lượt trước!)
     var newTiles = [];
     var removedEls = [];
     var metrics = getMetrics();
@@ -415,10 +427,12 @@
           // Trượt ô đang di chuyển về đúng ô đích trước khi xóa
           tile.r = nextR;
           tile.c = nextC;
-          tile.el.classList.add('is-removing');
-          positionTileEl(tile, metrics);
-          removedEls.push(tile.el);
-          removedEls.push(targetTile.el);
+          if (tile.el) {
+            tile.el.classList.add('is-removing');
+            positionTileEl(tile, metrics);
+            removedEls.push(tile.el);
+          }
+          if (targetTile.el) removedEls.push(targetTile.el);
 
           var mergedTile = {
             id: state.nextId++,
@@ -429,6 +443,7 @@
             isMerged: true,
             el: null
           };
+          mergedNewIds[mergedTile.id] = true;
           grid[nextR][nextC] = mergedTile;
           newTiles.push(mergedTile);
 
@@ -463,12 +478,12 @@
     state.moving = true;
     state.score += gainedScore;
 
-    // Thu thập lại các tile còn tồn tại sau lượt trượt
+    // Thu thập lại các tile còn tồn tại sau lượt trượt (tránh xóa nhầm ô đã merge từ lượt trước!)
     var nextTileList = [];
     for (var rr = 0; rr < SIZE; rr++) {
       for (var cc = 0; cc < SIZE; cc++) {
         var cellTile = grid[rr][cc];
-        if (cellTile && !cellTile.isMerged) {
+        if (cellTile && !mergedNewIds[cellTile.id]) {
           cellTile.isNew = false;
           cellTile.isMerged = false;
           if (cellTile.el) cellTile.el.classList.remove('is-new', 'is-merged');
@@ -480,6 +495,21 @@
     if (mergeCount > 0) {
       showScorePopup(gainedScore);
       triggerMergeFX(newTiles, gainedScore);
+      if (EM) {
+        var maxMerged = Math.max.apply(null, newTiles.map(function (t) { return t.value; }));
+        if (maxMerged >= 1024) {
+          EM.slam('🔥 Ô ' + maxMerged + '!! ĐỈNH!!', '');
+          EM.setMood(el2048Mascot, 'hype', '🤩', 'Ô ' + maxMerged + '! Sắp phá đảo!', 2500, 'hype');
+          EM.floatEmote('🔥', window.innerWidth / 2, window.innerHeight * 0.45, 4);
+        } else if (maxMerged >= 256) {
+          EM.slam('⚡ GHÉP ' + maxMerged + '!', 'emerald');
+          EM.setMood(el2048Mascot, 'hype', '🥳', 'Cháy quá trời!', 2000, 'hype');
+        } else if (maxMerged >= 64) {
+          EM.setMood(el2048Mascot, 'happy', '🔥', 'Lên ' + maxMerged + ' rồi!', 1700, 'hype');
+        } else if (mergeCount >= 2) {
+          EM.setMood(el2048Mascot, 'happy', '😁', 'Gộp ' + mergeCount + ' ô cùng lúc!', 1500);
+        }
+      }
       if (AudioFX && typeof AudioFX.playMatch === 'function') {
         AudioFX.playMatch(Math.min(6, mergeCount - 1));
       }
@@ -509,6 +539,7 @@
       state.tiles = nextTileList;
 
       spawnRandomTile();
+      state.maxTile = computeMaxTile();
       state.moving = false;
       saveRunState();
       updateHUD();
@@ -541,6 +572,7 @@
           }
         }
         if (AudioFX) AudioFX.playLose();
+        if (EM) { EM.slam('😭 HẾT NƯỚC ĐI!', 'danger'); EM.setMood(el2048Mascot, 'sad', '😭', 'Phục thù ván sau!', 3000, 'danger'); }
         updateHUD();
         showModal('gameover');
       }
@@ -566,6 +598,7 @@
         el: null
       };
     });
+    state.maxTile = computeMaxTile();
 
     if (AudioFX) AudioFX.playClick();
     renderFreshBoard();
@@ -631,6 +664,7 @@
 
     spawnRandomTile();
     spawnRandomTile();
+    state.maxTile = computeMaxTile();
     sync3DTiles();
     saveRunState();
     updateHUD();
@@ -793,6 +827,7 @@
       tryMount20483D();
       if (window.Neon20483D && window.Neon20483D.isReady()) window.Neon20483D.resize();
     } else {
+      requestAnimationFrame(repositionAllTiles);
       setTimeout(repositionAllTiles, 60);
     }
   }
@@ -945,6 +980,12 @@
       if (AudioFX) AudioFX.unlock();
       document.removeEventListener('pointerdown', unlockOnce);
     }, { passive: true });
+
+    if (EM) {
+      EM.mountEmoteBar(document.getElementById('n2048-emote-bar'), function (item) {
+        EM.setMood(el2048Mascot, 'happy', item.e, item.say, 1800, 'hype');
+      });
+    }
   }
 
   // ---------- Init ----------
@@ -968,6 +1009,7 @@
           el: null
         };
       });
+      state.maxTile = computeMaxTile();
       renderFreshBoard();
       updateHUD();
       if (!canMoveAny()) {

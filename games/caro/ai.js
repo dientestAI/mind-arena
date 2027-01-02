@@ -67,8 +67,16 @@
   function classifyAxis(board, r, c, dr, dc, player) {
     var raw = getLinePattern(board, r, c, dr, dc, player);
     var filled = raw.replace('M', 'P');
+    var opp = player === 'X' ? 'O' : 'X';
 
-    // Đếm chuỗi liền quanh tâm (index 4)
+    // Đếm chuỗi liền quanh tâm trực tiếp trên bàn để kiểm tra chuẩn luật VN "chặn 2 đầu"
+    var sStep = 1, tStep = 1;
+    while (inBounds(r + dr * sStep, c + dc * sStep) && board[r + dr * sStep][c + dc * sStep] === player) sStep++;
+    while (inBounds(r - dr * tStep, c - dc * tStep) && board[r - dr * tStep][c - dc * tStep] === player) tStep++;
+    var exactTotal = sStep + tStep - 1;
+    var blkLeft = inBounds(r - dr * tStep, c - dc * tStep) && board[r - dr * tStep][c - dc * tStep] === opp;
+    var blkRight = inBounds(r + dr * sStep, c + dc * sStep) && board[r + dr * sStep][c + dc * sStep] === opp;
+
     var left = 0;
     var right = 0;
     for (var i = 3; i >= 0 && filled[i] === 'P'; i--) left++;
@@ -80,8 +88,11 @@
     var openRight = openRightIdx <= 8 && filled[openRightIdx] === '.';
     var openEnds = (openLeft ? 1 : 0) + (openRight ? 1 : 0);
 
-    // 1. Thắng ngay (>= 5 liên tiếp)
-    if (total >= 5) {
+    // 1. Thắng ngay (>= 5 liên tiếp và KHÔNG bị đối thủ chặn cả 2 đầu!)
+    if (exactTotal >= 5) {
+      if (blkLeft && blkRight) {
+        return { score: 0, kind: 'dead' };
+      }
       return { score: SCORE.FIVE, kind: 'five' };
     }
 
@@ -90,8 +101,16 @@
       return { score: SCORE.LIVE_FOUR, kind: 'live4' };
     }
 
-    // 3. Tứ chặn 1 đầu (đã có 4 liền, cần chặn ngay)
+    // 3. Tứ chặn 1 đầu: nếu đầu mở bên kia là .O (đặt vào thành OXXXXXO bị chặn 2 đầu) -> vô hại!
     if (total === 4 && openEnds === 1) {
+      if (openLeft && blkRight) {
+        var farL = openLeftIdx - 1;
+        if (farL >= 0 && filled[farL] === 'O') return { score: 120, kind: 'dead' };
+      }
+      if (openRight && blkLeft) {
+        var farR = openRightIdx + 1;
+        if (farR <= 8 && filled[farR] === 'O') return { score: 120, kind: 'dead' };
+      }
       return { score: SCORE.BLOCKED_FOUR, kind: 'block4' };
     }
 
@@ -285,25 +304,23 @@
     return scored;
   }
 
-  /** Kiểm tra nhanh ô (r, c) vừa đặt có tạo thành >= 5 quân liên tiếp không. */
+  /** Kiểm tra nhanh ô (r, c) vừa đặt có tạo thành >= 5 quân liên tiếp và KHÔNG bị đối thủ chặn 2 đầu không. */
   function isWinningMove(board, r, c, player) {
+    var opp = player === 'X' ? 'O' : 'X';
     for (var i = 0; i < 4; i++) {
       var dr = DIRECTIONS[i][0];
       var dc = DIRECTIONS[i][1];
-      var count = 1;
-      for (var s = 1; s < 5; s++) {
-        var nr = r + dr * s;
-        var nc = c + dc * s;
-        if (inBounds(nr, nc) && board[nr][nc] === player) count++;
-        else break;
+      var s = 1;
+      while (inBounds(r + dr * s, c + dc * s) && board[r + dr * s][c + dc * s] === player) s++;
+      var t = 1;
+      while (inBounds(r - dr * t, c - dc * t) && board[r - dr * t][c - dc * t] === player) t++;
+      if (s + t - 1 >= 5) {
+        var br = r - dr * t, bc = c - dc * t;
+        var ar = r + dr * s, ac = c + dc * s;
+        var blockedBefore = inBounds(br, bc) && board[br][bc] === opp;
+        var blockedAfter = inBounds(ar, ac) && board[ar][ac] === opp;
+        if (!(blockedBefore && blockedAfter)) return true;
       }
-      for (var t = 1; t < 5; t++) {
-        var pr = r - dr * t;
-        var pc = c - dc * t;
-        if (inBounds(pr, pc) && board[pr][pc] === player) count++;
-        else break;
-      }
-      if (count >= 5) return true;
     }
     return false;
   }

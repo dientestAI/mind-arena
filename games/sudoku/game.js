@@ -24,6 +24,8 @@
   var Storage = window.MindArenaStorage;
   var Online = window.MindArenaOnline;
   var Gen = window.SudokuGenerator;
+  var EM = window.MindArenaEmotions;
+  var elSdkMascot = document.getElementById('sdk-mascot');
 
   // ---------- Game State ----------
   var state = {
@@ -611,6 +613,10 @@
     if (completedNow > 0) {
       state.score += completedNow * rule.group;
       pulseCells(flashed, 'just-group-done', 680);
+      if (EM) {
+        EM.slam('✨ HOÀN THÀNH KHỐI!', 'emerald');
+        EM.setMood(elSdkMascot, 'hype', '🤩', 'Hoàn thành mượt quá!', 2200, 'hype');
+      }
       if (AudioFX && typeof AudioFX.playMatch === 'function') {
         AudioFX.playMatch(Math.min(6, completedNow));
       }
@@ -723,6 +729,11 @@
 
       if (AudioFX && typeof AudioFX.playMismatch === 'function') {
         AudioFX.playMismatch();
+      }
+      if (EM) {
+        var leftLives = Math.max(0, MAX_MISTAKES - state.mistakes);
+        EM.setMood(elSdkMascot, 'shock', '😱', leftLives > 0 ? ('Ối sai! Còn ' + leftLives + ' mạng!') : 'Hết mạng rồi 😭', 2200, 'danger');
+        EM.shake(elBoardShell);
       }
       renderHighlightsAndBoard();
       pulseCells([{ r: r, c: c }], 'just-error', 400);
@@ -1285,6 +1296,12 @@
       if (AudioFX) AudioFX.unlock();
       document.removeEventListener('pointerdown', unlockOnce);
     }, { passive: true });
+
+    if (EM) {
+      EM.mountEmoteBar(document.getElementById('sdk-emote-bar'), function (item) {
+        EM.setMood(elSdkMascot, 'happy', item.e, item.say, 1800, 'hype');
+      });
+    }
   }
 
   // ---------- Init ----------

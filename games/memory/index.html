@@ -17,7 +17,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../shared/theme.css" />
   <link rel="stylesheet" href="../../shared/online-ui.css" />
-  <link rel="stylesheet" href="memory.css" />
+  <link rel="stylesheet" href="../../shared/emotions.css?v=4" />
+  <link rel="stylesheet" href="memory.css?v=4" />
 </head>
 <body class="text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-white">
   <!-- Ambient Blue-Purple Backdrop -->
@@ -81,13 +82,19 @@
           </button>
         </div>
 
-        <button id="mem-restart" type="button" class="mem-restart-btn">
+        <div style="display:flex;align-items:center;gap:0.55rem;">
+          <div id="mem-mascot" class="ma-mascot" style="--mascot-color:#34d399;width:36px;height:36px;font-size:1.25rem;border-radius:11px;">
+            <span class="ma-bubble">Nhớ hết nhé!</span>
+            <span class="ma-mascot__face">🧠</span>
+          </div>
+          <button id="mem-restart" type="button" class="mem-restart-btn">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
             <path d="M3 3v5h5"></path>
           </svg>
           <span>Chơi lại</span>
         </button>
+        </div>
       </div>
 
       <!-- KPI Counters -->
@@ -143,6 +150,8 @@
         </span>
       </div>
     </section>
+
+    <div id="mem-emote-bar" class="flex justify-center"></div>
   </main>
 
   <!-- Victory Modal -->
@@ -185,7 +194,8 @@
   <script src="../../shared/firebase-config.js"></script>
   <script src="../../shared/online.js"></script>
   <script src="../../shared/header.js"></script>
+  <script src="../../shared/emotions.js?v=4"></script>
   <script src="../../shared/fx.js"></script>
-  <script src="game.js"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>

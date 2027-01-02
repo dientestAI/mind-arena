@@ -42,6 +42,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.72rem;
+  overflow: visible;
+  z-index: 20;
 }
 
 .n2048-scores {

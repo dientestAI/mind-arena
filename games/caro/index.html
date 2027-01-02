@@ -17,7 +17,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../shared/theme.css" />
   <link rel="stylesheet" href="../../shared/online-ui.css" />
-  <link rel="stylesheet" href="caro.css" />
+  <link rel="stylesheet" href="../../shared/emotions.css?v=4" />
+  <link rel="stylesheet" href="caro.css?v=4" />
   <script type="importmap">
     {
       "imports": {
@@ -71,6 +72,10 @@
       <div class="caro-turn-bar glass-panel">
         <div class="caro-turn-bar__row">
           <div class="caro-turn-player">
+            <div id="caro-mascot" class="ma-mascot" style="--mascot-color:#22d3ee;width:38px;height:38px;font-size:1.3rem;border-radius:12px;">
+              <span class="ma-bubble">Chiến thôi!</span>
+              <span class="ma-mascot__face">😎</span>
+            </div>
             <span id="turn-icon" class="caro-turn-icon is-x"></span>
             <div class="caro-turn-text">
               <span id="turn-label" class="caro-turn-label">Lượt hiện tại</span>
@@ -132,6 +137,9 @@
         </div>
         <span id="caro-3d-hint" class="caro-3d-hint">Kéo để xoay 3D · Cuộn để zoom · Click để đặt quân</span>
       </div>
+
+      <!-- Emote Reaction Bar -->
+      <div id="caro-emote-bar" class="mt-1 flex justify-center"></div>
 
       <!-- Compact Banner shown after dismissing result modal to inspect board -->
       <div id="status-banner" class="caro-status-banner" hidden aria-live="polite">
@@ -228,8 +236,9 @@
           </div>
         </div>
         <p class="mt-3 border-t border-slate-800/80 pt-3 text-[11px] leading-relaxed text-slate-400">
-          Nối đủ <span class="font-semibold text-slate-200">5 quân liên tiếp</span> theo hàng ngang, dọc hoặc chéo để chiến thắng.
-          Mỗi lượt có <span class="font-semibold text-slate-200">30 giây</span> suy nghĩ.
+          Nối đủ <span class="font-semibold text-slate-200">5 quân liên tiếp</span> theo hàng ngang, dọc hoặc chéo để thắng.
+          <span class="font-semibold text-cyan-300">Luật Việt Nam: bị chặn cả 2 đầu bởi đối thủ không tính thắng!</span>
+          Mỗi lượt có <span class="font-semibold text-slate-200">30 giây</span>.
         </p>
       </div>
     </aside>
@@ -270,9 +279,10 @@
   <script src="../../shared/firebase-config.js"></script>
   <script src="../../shared/online.js"></script>
   <script src="../../shared/header.js"></script>
+  <script src="../../shared/emotions.js?v=4"></script>
   <script src="../../shared/fx.js"></script>
-  <script src="ai.js"></script>
-  <script src="game.js"></script>
+  <script src="ai.js?v=4"></script>
+  <script src="game.js?v=4"></script>
   <script type="module" src="board3d.js"></script>
 </body>
 </html>

@@ -17,7 +17,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../../shared/theme.css" />
   <link rel="stylesheet" href="../../shared/online-ui.css" />
-  <link rel="stylesheet" href="sudoku.css" />
+  <link rel="stylesheet" href="../../shared/emotions.css?v=4" />
+  <link rel="stylesheet" href="sudoku.css?v=4" />
   <script type="importmap">
     {
       "imports": {
@@ -74,6 +75,10 @@
 
       <div class="sdk-top-bar glass-panel">
         <div class="sdk-stat-group">
+          <div id="sdk-mascot" class="ma-mascot" style="--mascot-color:#f59e0b;width:36px;height:36px;font-size:1.25rem;border-radius:11px;">
+            <span class="ma-bubble">Tĩnh tâm giải nhé!</span>
+            <span class="ma-mascot__face">🧘</span>
+          </div>
           <div class="sdk-mini-stat">
             <span class="sdk-mini-stat__label">Thời gian</span>
             <strong id="sdk-timer" class="sdk-mini-stat__val">00:00</strong>
@@ -128,6 +133,8 @@
           </div>
         </div>
       </div>
+
+      <div id="sdk-emote-bar" class="flex justify-center"></div>
     </section>
 
     <!-- Right Control Sidebar & On-Screen Keypad -->
@@ -263,9 +270,10 @@
   <script src="../../shared/firebase-config.js"></script>
   <script src="../../shared/online.js"></script>
   <script src="../../shared/header.js"></script>
+  <script src="../../shared/emotions.js?v=4"></script>
   <script src="../../shared/fx.js"></script>
   <script src="generator.js"></script>
-  <script src="game.js"></script>
+  <script src="game.js?v=4"></script>
   <script type="module" src="board3d.js"></script>
 </body>
 </html>

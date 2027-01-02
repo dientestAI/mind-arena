@@ -54,6 +54,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
+  overflow: visible;
+  z-index: 20;
 }
 
 .sdk-stat-group {

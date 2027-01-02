@@ -54,6 +54,8 @@
   var Storage = window.MindArenaStorage;
   var Online = window.MindArenaOnline;
   var AI = window.CaroAI;
+  var EM = window.MindArenaEmotions;
+  var elCaroMascot = document.getElementById('caro-mascot');
 
   // ---------- Game State ----------
   var state = {
@@ -376,31 +378,40 @@
     return 'Khó';
   }
 
-  /** Tìm đoạn đúng 5 quân liên tiếp chứa ô vừa đặt (r, c) nếu có chiến thắng. */
+  /**
+   * Kiểm tra đoạn 5 quân liên tiếp có bị chặn 2 đầu bởi đối thủ không (Luật Caro VN).
+   * Cạnh bàn cờ KHÔNG tính là bị chặn.
+   */
   function findWinningLine(board, r, c, player) {
+    var opp = player === 'X' ? 'O' : 'X';
     for (var i = 0; i < 4; i++) {
       var dr = DIRECTIONS[i][0];
       var dc = DIRECTIONS[i][1];
       var line = [{ r: r, c: c }];
 
-      for (var s = 1; s < SIZE; s++) {
-        var nr = r + dr * s;
-        var nc = c + dc * s;
-        if (inBounds(nr, nc) && board[nr][nc] === player) {
-          line.push({ r: nr, c: nc });
-        } else break;
+      var s = 1;
+      while (inBounds(r + dr * s, c + dc * s) && board[r + dr * s][c + dc * s] === player) {
+        line.push({ r: r + dr * s, c: c + dc * s });
+        s++;
       }
-      for (var t = 1; t < SIZE; t++) {
-        var pr = r - dr * t;
-        var pc = c - dc * t;
-        if (inBounds(pr, pc) && board[pr][pc] === player) {
-          line.unshift({ r: pr, c: pc });
-        } else break;
+      var t = 1;
+      while (inBounds(r - dr * t, c - dc * t) && board[r - dr * t][c - dc * t] === player) {
+        line.unshift({ r: r - dr * t, c: c - dc * t });
+        t++;
       }
 
       if (line.length >= 5) {
+        var beforeR = line[0].r - dr;
+        var beforeC = line[0].c - dc;
+        var afterR = line[line.length - 1].r + dr;
+        var afterC = line[line.length - 1].c + dc;
+        var blockedBefore = inBounds(beforeR, beforeC) && board[beforeR][beforeC] === opp;
+        var blockedAfter = inBounds(afterR, afterC) && board[afterR][afterC] === opp;
+
+        // Luật Cờ Caro Việt Nam: 5+ quân liên tiếp bị đối thủ chặn cả 2 đầu KHÔNG thắng!
+        if (blockedBefore && blockedAfter) continue;
+
         if (line.length === 5) return line;
-        // Nếu có >= 6 quân liên tiếp, lấy đúng 5 quân bao quanh nước đi quyết định
         var placedIdx = 0;
         for (var k = 0; k < line.length; k++) {
           if (line[k].r === r && line[k].c === c) {
@@ -413,6 +424,25 @@
       }
     }
     return null;
+  }
+
+  function hasBlockedFive(board, r, c, player) {
+    var opp = player === 'X' ? 'O' : 'X';
+    for (var i = 0; i < 4; i++) {
+      var dr = DIRECTIONS[i][0], dc = DIRECTIONS[i][1];
+      var s = 1, t = 1;
+      while (inBounds(r + dr * s, c + dc * s) && board[r + dr * s][c + dc * s] === player) s++;
+      while (inBounds(r - dr * t, c - dc * t) && board[r - dr * t][c - dc * t] === player) t++;
+      var len = s + t - 1;
+      if (len >= 5) {
+        var br = r - dr * t, bc = c - dc * t;
+        var ar = r + dr * s, ac = c + dc * s;
+        if (inBounds(br, bc) && board[br][bc] === opp && inBounds(ar, ac) && board[ar][ac] === opp) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   function computeWinScore(winner) {
@@ -753,8 +783,28 @@
 
     var winLine = findWinningLine(state.board, r, c, player);
     if (winLine) {
+      if (EM) {
+        EM.slam(player === state.humanSide || state.mode !== 'ai' ? '🏆 NGŨ LIÊN THẮNG!' : '😱 AI NỐI 5 RỒI!', player === 'O' ? 'danger' : 'ice');
+        EM.setMood(elCaroMascot, 'hype', '🤩', 'Đường 5 quá đỉnh!', 3000, 'hype');
+      }
       finishGame(player, winLine, 'five');
       return;
+    }
+
+    // Luật VN: 5 quân liên tiếp bị chặn 2 đầu -> KHÔNG thắng, bắn hiệu ứng đặc biệt!
+    if (hasBlockedFive(state.board, r, c, player)) {
+      if (EM) {
+        EM.slam('🛡️ CHẶN 2 ĐẦU!', 'ice');
+        EM.setMood(elCaroMascot, 'shock', '😱', 'Bị chặn 2 đầu rồi — chưa thắng!', 2600, 'danger');
+        EM.shake(elBoardShell);
+      }
+      if (AudioFX && AudioFX.playMismatch) AudioFX.playMismatch();
+    } else if (EM && state.mode === 'ai') {
+      if (player === state.humanSide && Math.random() < 0.35) {
+        EM.setMood(elCaroMascot, 'happy', '😏', ['Nước này gắt nha!', 'Để coi AI đỡ nổi không!', 'Đánh chuẩn rồi!'][(Math.random() * 3) | 0], 1700);
+      } else if (player === getAiSide() && Math.random() < 0.38) {
+        EM.setMood(elCaroMascot, 'think', '🤖', ['Coi chừng nước đôi!', 'Hehe chặn nhé!', 'Nghĩ kỹ nha bạn!'][(Math.random() * 3) | 0], 1700);
+      }
     }
 
     if (state.history.length >= SIZE * SIZE) {
@@ -1391,6 +1441,12 @@
       if (AudioFX) AudioFX.unlock();
       document.removeEventListener('pointerdown', unlockOnce);
     }, { passive: true });
+
+    if (EM) {
+      EM.mountEmoteBar(document.getElementById('caro-emote-bar'), function (item) {
+        EM.setMood(elCaroMascot, 'happy', item.e, item.say, 1800, 'hype');
+      });
+    }
   }
 
   // ---------- Init ----------
