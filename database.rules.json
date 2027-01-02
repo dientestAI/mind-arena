@@ -87,6 +87,85 @@
           }
         }
       }
+    },
+
+    "skyrush": {
+      "leaderboard": {
+        ".read": true,
+        ".indexOn": ["score", "updatedAt"],
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['displayName', 'score', 'updatedAt'])",
+          "displayName": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 24"
+          },
+          "score": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "distance": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+
+      "analytics": {
+        ".read": true,
+        "$metric": {
+          ".write": "auth != null && ($metric === 'plays' || $metric === 'adViews' || $metric === 'sponsorClicks' || $metric === 'voucherClaims')",
+          ".validate": "newData.isNumber() && (!data.exists() ? newData.val() === 1 : newData.val() === data.val() + 1)"
+        }
+      },
+
+      "leads": {
+        ".read": "auth != null && auth.token.email === 'thanhdienpys003@gmail.com'",
+        "$leadId": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.hasChildren(['name', 'contact', 'voucherCode', 'createdAt'])",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "contact": {
+            ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 80"
+          },
+          "voucherCode": {
+            ".validate": "newData.isString() && newData.val().length <= 32"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+
+      "orders": {
+        ".read": "auth != null && auth.token.email === 'thanhdienpys003@gmail.com'",
+        "$orderId": {
+          ".write": "auth != null && (!data.exists() || auth.token.email === 'thanhdienpys003@gmail.com')",
+          ".validate": "newData.hasChildren(['orderCode', 'tier', 'buyerName', 'contact', 'createdAt'])",
+          "orderCode": {
+            ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 20"
+          },
+          "tier": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "buyerName": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
+          },
+          "contact": {
+            ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 80"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          }
+        }
+      },
+
+      "monetizationConfig": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'thanhdienpys003@gmail.com'"
+      }
     }
   }
 }
